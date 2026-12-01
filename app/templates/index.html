@@ -1477,36 +1477,66 @@ function copyReceiveAddr() {
      SAVINGS MODALS
 ════════════════════════════════════════════════════════════ -->
 
-<!-- STEP 1: Set Savings Target -->
-<div class="home-modal-overlay hidden" id="savings-setup-overlay" onclick="if(event.target===this)closeSavingsSetup()">
-  <div class="home-modal-card" style="max-width:420px;">
+<!-- ═══════════════════════════════════════════════════════════
+     JOINT SAVINGS MODALS
+════════════════════════════════════════════════════════════ -->
+
+<!-- MODAL 1: Person 1 Registration -->
+<div class="home-modal-overlay hidden" id="savings-p1-overlay" onclick="if(event.target===this)closeSavingsP1()">
+  <div class="home-modal-card" style="max-width:460px;">
     <div class="home-modal-header">
-      <span class="home-modal-title">🐷 Set Your Savings Goal</span>
-      <button class="home-modal-close" onclick="closeSavingsSetup()">✕</button>
+      <span class="home-modal-title">🤝 Start Joint Savings Account</span>
+      <button class="home-modal-close" onclick="closeSavingsP1()">✕</button>
     </div>
-    <div style="padding:0 22px 24px; display:flex; flex-direction:column; gap:16px;">
+    <div style="padding:0 22px 24px;display:flex;flex-direction:column;gap:14px;">
 
       <div style="background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(5,150,105,.08));border:1.5px solid rgba(16,185,129,.35);border-radius:14px;padding:14px 16px;font-size:13px;color:#065f46;line-height:1.6;">
-        💡 Set a savings target and duration. Once your plan is active, you can deposit crypto and we'll track your progress toward your goal.
+        👥 This is a <strong>joint savings account</strong>. Fill in your details and savings goal. A second account holder must also register before the dashboard is unlocked.
       </div>
 
+      <!-- Full Name -->
       <div>
-        <label style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--text3,#94a3b8);display:block;margin-bottom:7px;">Savings Target (USD)</label>
+        <label class="sv-label">Full Name</label>
+        <input id="p1-fullname" type="text" placeholder="e.g. John Doe" class="sv-input">
+      </div>
+
+      <!-- Email -->
+      <div>
+        <label class="sv-label">Email Address</label>
+        <input id="p1-email" type="email" placeholder="e.g. john@email.com" class="sv-input">
+      </div>
+
+      <!-- Phone -->
+      <div>
+        <label class="sv-label">Phone Number</label>
+        <input id="p1-phone" type="tel" placeholder="e.g. +1 234 567 8900" class="sv-input">
+      </div>
+
+      <!-- Savings Purpose -->
+      <div>
+        <label class="sv-label">Savings Purpose</label>
+        <input id="p1-purpose" type="text" placeholder="e.g. House down payment, Emergency fund…" class="sv-input">
+      </div>
+
+      <!-- Target Amount -->
+      <div>
+        <label class="sv-label">Savings Target (USD)</label>
         <div style="display:flex;align-items:center;gap:8px;background:var(--surface2,#f8fafc);border:1.5px solid var(--border,#e2e8f0);border-radius:12px;padding:4px 14px;">
           <span style="font-size:18px;font-weight:600;color:var(--text3,#94a3b8);">$</span>
-          <input id="sv-target" type="number" min="1" step="any" placeholder="e.g. 5000"
+          <input id="p1-target" type="number" min="1" step="any" placeholder="e.g. 5000"
             style="flex:1;border:none;background:transparent;outline:none;font-size:22px;font-weight:700;color:var(--text1,#1e293b);padding:10px 0;">
         </div>
         <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
-          <button class="hm-quick-btn" onclick="document.getElementById('sv-target').value=500">$500</button>
-          <button class="hm-quick-btn" onclick="document.getElementById('sv-target').value=1000">$1,000</button>
-          <button class="hm-quick-btn" onclick="document.getElementById('sv-target').value=5000">$5,000</button>
-          <button class="hm-quick-btn" onclick="document.getElementById('sv-target').value=10000">$10,000</button>
+          <button class="hm-quick-btn" onclick="document.getElementById('p1-target').value=500">$500</button>
+          <button class="hm-quick-btn" onclick="document.getElementById('p1-target').value=1000">$1,000</button>
+          <button class="hm-quick-btn" onclick="document.getElementById('p1-target').value=5000">$5,000</button>
+          <button class="hm-quick-btn" onclick="document.getElementById('p1-target').value=10000">$10,000</button>
         </div>
       </div>
 
+      <!-- Duration -->
       <div>
-        <label style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--text3,#94a3b8);display:block;margin-bottom:7px;">Duration</label>
+        <label class="sv-label">Duration</label>
         <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;" id="sv-duration-grid">
           <button class="sv-dur-btn sv-dur-active" data-days="30" onclick="svSetDuration(30,this)">📅 30 Days</button>
           <button class="sv-dur-btn" data-days="60" onclick="svSetDuration(60,this)">📅 60 Days</button>
@@ -1522,30 +1552,113 @@ function copyReceiveAddr() {
         </div>
       </div>
 
-      <button id="sv-start-btn" onclick="svStartSaving()"
-        style="width:100%;padding:14px;border-radius:14px;border:none;
-               background:linear-gradient(135deg,#059669,#10b981);
-               color:#fff;font-size:15px;font-weight:800;cursor:pointer;
-               box-shadow:0 4px 20px rgba(16,185,129,.35);display:flex;align-items:center;justify-content:center;gap:8px;">
-        🚀 Start Saving
+      <button onclick="svSubmitP1()"
+        style="width:100%;padding:14px;border-radius:14px;border:none;background:linear-gradient(135deg,#059669,#10b981);color:#fff;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 20px rgba(16,185,129,.35);display:flex;align-items:center;justify-content:center;gap:8px;">
+        🚀 Submit & Get Account ID
       </button>
-      <div id="sv-setup-status" style="font-size:13px;text-align:center;min-height:18px;color:#dc2626;"></div>
+      <div id="sv-p1-status" style="font-size:13px;text-align:center;min-height:18px;color:#dc2626;"></div>
+
+      <div style="text-align:center;font-size:12px;color:var(--text3);padding-top:4px;">
+        Already have a Joint Account ID from someone?
+        <button onclick="switchToJoin()" style="background:none;border:none;color:#059669;font-weight:700;cursor:pointer;font-size:12px;text-decoration:underline;">Join instead →</button>
+      </div>
+
     </div>
   </div>
 </div>
 
-<!-- STEP 2: Savings Dashboard -->
+<!-- MODAL 2: Person 1 — Account ID + Waiting -->
+<div class="home-modal-overlay hidden" id="savings-waiting-overlay" onclick="if(event.target===this)closeSavingsWaiting()">
+  <div class="home-modal-card" style="max-width:420px;">
+    <div class="home-modal-header">
+      <span class="home-modal-title">⏳ Waiting for Person 2</span>
+      <button class="home-modal-close" onclick="closeSavingsWaiting()">✕</button>
+    </div>
+    <div style="padding:0 22px 28px;display:flex;flex-direction:column;gap:16px;text-align:center;">
+
+      <div style="font-size:48px;margin:4px 0;">🤝</div>
+      <div style="font-size:14px;color:var(--text2);line-height:1.6;">
+        Your details have been saved! Share this <strong>Joint Account ID</strong> with your co-account holder so they can complete registration.
+      </div>
+
+      <div style="background:linear-gradient(135deg,#1e3a8a,#1e40af);border-radius:14px;padding:18px;">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.7);margin-bottom:8px;">Joint Account ID</div>
+        <code id="sv-account-id-display" style="display:block;font-size:13px;word-break:break-all;color:#fff;font-family:var(--mono);line-height:1.8;">—</code>
+        <button onclick="svCopyAccountId()" style="margin-top:10px;width:100%;padding:8px;border-radius:8px;border:none;background:rgba(255,255,255,.2);color:#fff;font-weight:700;font-size:13px;cursor:pointer;">
+          📋 Copy Account ID
+        </button>
+      </div>
+
+      <div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:12px;padding:12px 16px;font-size:12px;color:#92400e;text-align:left;">
+        ⚠️ The <strong>savings dashboard will be locked</strong> until your co-account holder enters this ID and completes their registration.
+      </div>
+
+      <button onclick="svCheckStatus()" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid rgba(16,185,129,.5);background:rgba(16,185,129,.07);color:#059669;font-size:13px;font-weight:700;cursor:pointer;">
+        🔄 Check Activation Status
+      </button>
+      <div id="sv-waiting-status" style="font-size:13px;min-height:18px;color:#059669;"></div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 3: Person 2 Registration -->
+<div class="home-modal-overlay hidden" id="savings-p2-overlay" onclick="if(event.target===this)closeSavingsP2()">
+  <div class="home-modal-card" style="max-width:440px;">
+    <div class="home-modal-header">
+      <span class="home-modal-title">👤 Join Joint Savings Account</span>
+      <button class="home-modal-close" onclick="closeSavingsP2()">✕</button>
+    </div>
+    <div style="padding:0 22px 24px;display:flex;flex-direction:column;gap:14px;">
+
+      <div style="background:linear-gradient(135deg,rgba(99,102,241,.1),rgba(79,70,229,.06));border:1.5px solid rgba(99,102,241,.3);border-radius:14px;padding:14px 16px;font-size:13px;color:#3730a3;line-height:1.6;">
+        🔗 Enter the <strong>Joint Account ID</strong> shared by the first account holder, then fill in your details to activate the savings account.
+      </div>
+
+      <!-- Account ID -->
+      <div>
+        <label class="sv-label">Joint Account ID</label>
+        <input id="p2-account-id" type="text" placeholder="Paste the account ID here…" class="sv-input" style="font-family:var(--mono);font-size:13px;">
+      </div>
+
+      <!-- Full Name -->
+      <div>
+        <label class="sv-label">Your Full Name</label>
+        <input id="p2-fullname" type="text" placeholder="e.g. Jane Doe" class="sv-input">
+      </div>
+
+      <!-- Email -->
+      <div>
+        <label class="sv-label">Your Email Address</label>
+        <input id="p2-email" type="email" placeholder="e.g. jane@email.com" class="sv-input">
+      </div>
+
+      <!-- Phone -->
+      <div>
+        <label class="sv-label">Your Phone Number</label>
+        <input id="p2-phone" type="tel" placeholder="e.g. +1 234 567 8900" class="sv-input">
+      </div>
+
+      <button onclick="svSubmitP2()"
+        style="width:100%;padding:14px;border-radius:14px;border:none;background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 20px rgba(99,102,241,.35);display:flex;align-items:center;justify-content:center;gap:8px;">
+        ✅ Activate Joint Account
+      </button>
+      <div id="sv-p2-status" style="font-size:13px;text-align:center;min-height:18px;color:#dc2626;"></div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 4: Savings Dashboard (only shown when active) -->
 <div class="home-modal-overlay hidden" id="savings-dash-overlay" onclick="if(event.target===this)closeSavingsDash()">
   <div class="home-modal-card" style="max-width:440px;max-height:90vh;overflow-y:auto;padding:0;">
 
     <!-- Header -->
     <div style="background:linear-gradient(135deg,#059669,#10b981);padding:20px 22px 16px;position:sticky;top:0;z-index:2;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-        <span style="font-size:17px;font-weight:800;color:#fff;display:flex;align-items:center;gap:8px;">🐷 My Savings</span>
+        <span style="font-size:17px;font-weight:800;color:#fff;display:flex;align-items:center;gap:8px;">🤝 Joint Savings</span>
         <button onclick="closeSavingsDash()" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;">✕</button>
       </div>
-
-      <!-- Progress -->
       <div style="color:rgba(255,255,255,.8);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;">Progress</div>
       <div style="background:rgba(255,255,255,.25);border-radius:999px;height:9px;overflow:hidden;margin-bottom:8px;">
         <div id="sv-progress-bar" style="height:100%;background:#fff;border-radius:999px;width:0%;transition:width .6s ease;"></div>
@@ -1557,44 +1670,26 @@ function copyReceiveAddr() {
       </div>
       <div style="color:rgba(255,255,255,.7);font-size:11px;margin-top:4px;">
         <span id="sv-dur-lbl"></span>
+        &nbsp;|&nbsp; <span id="sv-purpose-lbl"></span>
       </div>
     </div>
 
-    <!-- Actions -->
     <div style="padding:16px 22px;display:flex;flex-direction:column;gap:12px;">
-
-      <!-- Deposit button -->
       <button onclick="openSavingsDeposit()"
-        style="width:100%;padding:13px;border-radius:13px;border:none;
-               background:linear-gradient(135deg,#059669,#10b981);
-               color:#fff;font-size:14px;font-weight:800;cursor:pointer;
-               box-shadow:0 4px 16px rgba(16,185,129,.35);
-               display:flex;align-items:center;justify-content:center;gap:8px;">
+        style="width:100%;padding:13px;border-radius:13px;border:none;background:linear-gradient(135deg,#059669,#10b981);color:#fff;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 4px 16px rgba(16,185,129,.35);display:flex;align-items:center;justify-content:center;gap:8px;">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 2v14m0 0l-4-4m4 4l4-4M4 20h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Deposit Funds
       </button>
-
-      <!-- Transaction history button -->
       <button onclick="openSavingsTxHistory()"
-        style="width:100%;padding:12px;border-radius:12px;border:1.5px solid rgba(16,185,129,.4);
-               background:rgba(16,185,129,.07);color:#059669;font-size:14px;font-weight:700;cursor:pointer;
-               display:flex;align-items:center;justify-content:center;gap:8px;">
+        style="width:100%;padding:12px;border-radius:12px;border:1.5px solid rgba(16,185,129,.4);background:rgba(16,185,129,.07);color:#059669;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Transaction History
       </button>
-
-      <!-- Change plan -->
-      <button onclick="closeSavingsDash();openSavingsSetup()"
-        style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border,#e2e8f0);
-               background:transparent;color:var(--text3,#94a3b8);font-size:12px;font-weight:600;cursor:pointer;">
-        ✏️ Change savings plan
-      </button>
     </div>
-
   </div>
 </div>
 
-<!-- STEP 3: Deposit — select network -->
+<!-- MODAL 5: Deposit — select network -->
 <div class="home-modal-overlay hidden" id="savings-deposit-overlay" onclick="if(event.target===this)closeSavingsDeposit()">
   <div class="home-modal-card" style="max-width:420px;">
     <div class="home-modal-header">
@@ -1604,10 +1699,7 @@ function copyReceiveAddr() {
       <span class="home-modal-title">💰 Make a Deposit</span>
       <button class="home-modal-close" onclick="closeSavingsDeposit()">✕</button>
     </div>
-
     <div style="padding:0 22px 24px;display:flex;flex-direction:column;gap:16px;">
-
-      <!-- Amount -->
       <div>
         <label style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--text3,#94a3b8);display:block;margin-bottom:7px;">Deposit Amount (USD)</label>
         <div style="display:flex;align-items:center;gap:8px;background:var(--surface2,#f8fafc);border:1.5px solid var(--border,#e2e8f0);border-radius:12px;padding:4px 14px;">
@@ -1622,8 +1714,6 @@ function copyReceiveAddr() {
           <button class="hm-quick-btn" onclick="document.getElementById('sv-dep-amount').value=500">$500</button>
         </div>
       </div>
-
-      <!-- Network selection -->
       <div>
         <label style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--text3,#94a3b8);display:block;margin-bottom:9px;">Select Network</label>
         <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;" id="sv-network-grid">
@@ -1659,32 +1749,23 @@ function copyReceiveAddr() {
           </button>
         </div>
       </div>
-
-      <!-- Address + QR -->
       <div id="sv-addr-card" style="background:linear-gradient(145deg,#1e3a8a,#1e40af);border-radius:14px;padding:16px 18px;">
         <div id="sv-net-label" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.7);margin-bottom:10px;">Ethereum (ERC-20)</div>
-        <!-- QR -->
         <div id="sv-qr-wrap" style="text-align:center;margin-bottom:12px;">
           <div id="sv-qr-img" style="display:inline-block;"></div>
           <div style="font-size:11px;color:rgba(255,255,255,.65);margin-top:5px;">Scan to send</div>
         </div>
-        <!-- Address -->
         <code id="sv-dep-addr" style="display:block;font-family:var(--mono);font-size:12px;line-height:1.7;word-break:break-all;background:rgba(255,255,255,.12);padding:10px 12px;border-radius:8px;color:#fff;margin-bottom:10px;">0x9901E676D0a27e2B5D3DC9fc9fe227F003F559cf</code>
         <button onclick="svCopyAddr()" id="sv-copy-btn"
           style="width:100%;padding:9px;border-radius:8px;border:none;background:rgba(255,255,255,.2);color:#fff;font-weight:700;font-size:13px;cursor:pointer;">
           📋 Copy Address
         </button>
       </div>
-
       <div style="font-size:12px;color:var(--text3,#94a3b8);background:var(--surface2,#f8fafc);border-radius:10px;padding:10px 14px;border:1px solid var(--border,#e2e8f0);">
         After sending, click <strong>I've Sent — Notify Admin</strong>. Admin will verify and credit your savings balance.
       </div>
-
       <button id="sv-dep-btn" onclick="svSubmitDeposit()"
-        style="width:100%;padding:14px;border-radius:14px;border:none;
-               background:linear-gradient(135deg,#059669,#10b981);
-               color:#fff;font-size:15px;font-weight:800;cursor:pointer;
-               box-shadow:0 4px 20px rgba(16,185,129,.35);">
+        style="width:100%;padding:14px;border-radius:14px;border:none;background:linear-gradient(135deg,#059669,#10b981);color:#fff;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 20px rgba(16,185,129,.35);">
         ✅ I've Sent — Notify Admin
       </button>
       <div id="sv-dep-status" style="font-size:13px;text-align:center;min-height:18px;"></div>
@@ -1692,14 +1773,12 @@ function copyReceiveAddr() {
   </div>
 </div>
 
-<!-- STEP 4: Transaction History -->
+<!-- MODAL 6: Transaction History -->
 <div class="home-modal-overlay hidden" id="savings-tx-overlay" onclick="if(event.target===this)closeSavingsTx()">
   <div class="home-modal-card" style="max-width:420px;max-height:90vh;overflow-y:auto;padding:0;">
     <div style="padding:18px 22px 14px;position:sticky;top:0;background:var(--surface,#fff);border-bottom:1px solid var(--border,#e2e8f0);z-index:2;">
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <span style="font-size:16px;font-weight:800;display:flex;align-items:center;gap:7px;">
-          📋 Transaction History
-        </span>
+        <span style="font-size:16px;font-weight:800;display:flex;align-items:center;gap:7px;">📋 Transaction History</span>
         <button onclick="closeSavingsTx()" style="background:none;border:none;font-size:17px;cursor:pointer;color:var(--text3);">✕</button>
       </div>
       <button onclick="closeSavingsTx();openSavingsDash()" style="margin-top:8px;background:none;border:none;color:#059669;font-size:12px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;gap:4px;">
@@ -1713,6 +1792,16 @@ function copyReceiveAddr() {
 </div>
 
 <style>
+.sv-label {
+  font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;
+  color:var(--text3,#94a3b8);display:block;margin-bottom:7px;
+}
+.sv-input {
+  width:100%;background:var(--surface2,#f8fafc);border:1.5px solid var(--border,#e2e8f0);
+  border-radius:12px;padding:11px 14px;font-size:14px;color:var(--text1,#1e293b);
+  outline:none;box-sizing:border-box;transition:border-color .15s;
+}
+.sv-input:focus { border-color:#059669; }
 .sv-dur-btn, .sv-net-btn {
   display:flex; flex-direction:column; align-items:center; gap:3px;
   padding:11px 10px; border-radius:11px; border:1.5px solid var(--border,#e2e8f0);
@@ -1728,7 +1817,7 @@ function copyReceiveAddr() {
 
 <script>
 // ═══════════════════════════════════════════════════════
-//  SAVINGS FEATURE JS
+//  JOINT SAVINGS FEATURE JS
 // ═══════════════════════════════════════════════════════
 
 const SV_ADDRS = {
@@ -1746,11 +1835,12 @@ const SV_NET_LABELS = {
   arbitrum:'Arbitrum (ERC-20)', solana:'Solana (SPL)', bitcoin:'Bitcoin (BTC)',
 };
 
-let _svDuration = 30;
-let _svNetwork  = 'ethereum';
-let _svState    = null; // last loaded savings state
+let _svDuration  = 30;
+let _svNetwork   = 'ethereum';
+let _svState     = null;
+let _svAccountId = null;
 
-// ── Boot: load savings state and update button ──────────────────
+// ── Boot ──────────────────────────────────────────────────────────────────
 async function svBoot() {
   {% if current_user.is_authenticated %}
   try {
@@ -1759,216 +1849,293 @@ async function svBoot() {
     const btn   = document.getElementById('home-savings-btn');
     const lbl   = document.getElementById('savings-btn-label');
     const badge = document.getElementById('savings-btn-badge');
-    if (!btn) return;
-    if (_svState.has_account) {
-      lbl.textContent = '🐷 My Savings';
-      badge.style.display = 'inline';
-      badge.textContent   = _svState.percent + '% of $' + Number(_svState.target_amount).toLocaleString('en',{minimumFractionDigits:0,maximumFractionDigits:0});
+
+    if (!_svState.has_account) return;   // show default "Start Saving"
+
+    if (_svState.is_active) {
+      // Account fully active — show progress on button
+      if (lbl) lbl.textContent = 'My Savings';
+      if (badge) {
+        badge.textContent = _svState.percent + '%';
+        badge.style.display = '';
+      }
+    } else {
+      // Pending — waiting for person 2
+      if (lbl) lbl.textContent = 'Savings Pending…';
     }
   } catch(e) {}
   {% endif %}
 }
-svBoot();
+document.addEventListener('DOMContentLoaded', svBoot);
 
-// ── Main entry point ───────────────────────────────────────────
+// ── Entry point: "Start Saving" button ───────────────────────────────────
 async function openSavings() {
   {% if not current_user.is_authenticated %}
-    window.location.href = '/login';
-    return;
+  window.location.href = '/login';
+  return;
   {% endif %}
-  try {
-    const r = await fetch('/api/savings/status');
-    _svState = await r.json();
-  } catch(e) { _svState = {has_account: false}; }
 
-  if (_svState.has_account) {
+  const r = await fetch('/api/savings/status');
+  _svState = await r.json();
+
+  if (!_svState.has_account) {
+    // No account yet — show person-1 registration OR ask if they're person 2
+    showSavingsEntryChoice();
+    return;
+  }
+
+  if (_svState.is_active) {
     openSavingsDash();
   } else {
-    openSavingsSetup();
+    // Pending — show waiting screen with account ID
+    _svAccountId = _svState.id;
+    document.getElementById('sv-account-id-display').textContent = _svState.id;
+    showEl('savings-waiting-overlay');
+    document.body.style.overflow = 'hidden';
   }
 }
 
-// ── Setup modal ────────────────────────────────────────────────
-function openSavingsSetup() {
-  document.getElementById('sv-setup-status').textContent = '';
-  const btn = document.getElementById('sv-start-btn');
-  btn.disabled = false;
-  btn.textContent = '🚀 Start Saving';
-  showEl('savings-setup-overlay');
+// Show a small choice: "I'm opening" vs "I'm joining"
+function showSavingsEntryChoice() {
+  // Repurpose the p1 overlay but add a "Join instead" link
+  showEl('savings-p1-overlay');
   document.body.style.overflow = 'hidden';
 }
-function closeSavingsSetup() { hideEl('savings-setup-overlay'); document.body.style.overflow = ''; }
 
+// ── Open / Close helpers ─────────────────────────────────────────────────
+function closeSavingsP1()      { hideEl('savings-p1-overlay');      document.body.style.overflow = ''; }
+function closeSavingsWaiting() { hideEl('savings-waiting-overlay'); document.body.style.overflow = ''; }
+function closeSavingsP2()      { hideEl('savings-p2-overlay');      document.body.style.overflow = ''; }
+function openSavingsDash()     { svLoadDash(); showEl('savings-dash-overlay'); document.body.style.overflow = 'hidden'; }
+function closeSavingsDash()    { hideEl('savings-dash-overlay');    document.body.style.overflow = ''; }
+function openSavingsDeposit()  { showEl('savings-deposit-overlay'); document.body.style.overflow = 'hidden'; svSelectNetwork('ethereum',document.querySelector('.sv-net-btn')); }
+function closeSavingsDeposit() { hideEl('savings-deposit-overlay'); document.body.style.overflow = ''; }
+function openSavingsTxHistory(){ showEl('savings-tx-overlay'); svLoadTx(); document.body.style.overflow = 'hidden'; }
+function closeSavingsTx()      { hideEl('savings-tx-overlay');      document.body.style.overflow = ''; }
+
+// Switch to the "join" flow
+function switchToJoin() {
+  closeSavingsP1();
+  setTimeout(() => { showEl('savings-p2-overlay'); document.body.style.overflow = 'hidden'; }, 100);
+}
+
+// ── Duration picker ───────────────────────────────────────────────────────
 function svSetDuration(days, btn) {
   _svDuration = days;
   document.querySelectorAll('.sv-dur-btn').forEach(b => b.classList.remove('sv-dur-active'));
   if (btn) btn.classList.add('sv-dur-active');
-  document.getElementById('sv-custom-dur-wrap').style.display = 'none';
 }
 function svShowCustomDur() {
-  document.querySelectorAll('.sv-dur-btn').forEach(b => b.classList.remove('sv-dur-active'));
-  document.getElementById('sv-custom-dur-btn').classList.add('sv-dur-active');
-  document.getElementById('sv-custom-dur-wrap').style.display = '';
-  document.getElementById('sv-custom-days').focus();
+  document.getElementById('sv-custom-dur-wrap').style.display = 'block';
+  svSetDuration(0, document.getElementById('sv-custom-dur-btn'));
 }
-function svSetCustomDuration(val) { _svDuration = parseInt(val) || 0; }
+function svSetCustomDuration(v) {
+  _svDuration = parseInt(v) || 0;
+}
 
-async function svStartSaving() {
-  const target   = parseFloat(document.getElementById('sv-target').value) || 0;
-  const status   = document.getElementById('sv-setup-status');
-  const btn      = document.getElementById('sv-start-btn');
+// ── PERSON 1 SUBMIT ───────────────────────────────────────────────────────
+async function svSubmitP1() {
+  const st    = document.getElementById('sv-p1-status');
+  const name  = document.getElementById('p1-fullname').value.trim();
+  const email = document.getElementById('p1-email').value.trim();
+  const phone = document.getElementById('p1-phone').value.trim();
+  const purp  = document.getElementById('p1-purpose').value.trim();
+  const tgt   = parseFloat(document.getElementById('p1-target').value) || 0;
 
-  if (target <= 0) { status.textContent = '⚠ Please enter a valid target amount.'; return; }
-  if (_svDuration <= 0) { status.textContent = '⚠ Please set a duration.'; return; }
+  if (!name)  { st.textContent = 'Please enter your full name.'; st.style.color='#dc2626'; return; }
+  if (!email) { st.textContent = 'Please enter your email address.'; st.style.color='#dc2626'; return; }
+  if (!phone) { st.textContent = 'Please enter your phone number.'; st.style.color='#dc2626'; return; }
+  if (!purp)  { st.textContent = 'Please describe your savings purpose.'; st.style.color='#dc2626'; return; }
+  if (tgt <= 0){ st.textContent = 'Please enter a savings target greater than $0.'; st.style.color='#dc2626'; return; }
+  if (_svDuration <= 0){ st.textContent = 'Please select a savings duration.'; st.style.color='#dc2626'; return; }
 
-  btn.disabled = true; btn.textContent = 'Setting up…';
+  st.textContent = 'Saving…'; st.style.color='#059669';
   try {
-    const res = await fetch('/api/savings/setup', {
+    const res = await fetch('/api/savings/register/person1', {
       method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({target_amount: target, duration_days: _svDuration}),
+      body: JSON.stringify({
+        full_name: name, email, phone,
+        savings_purpose: purp,
+        target_amount: tgt,
+        duration_days: _svDuration,
+      })
     });
-    const data = await res.json();
-    if (!res.ok) { status.textContent = '⚠ ' + (data.error||'Error'); btn.disabled=false; btn.textContent='🚀 Start Saving'; return; }
-    _svState = {has_account:true, target_amount:target, total_saved:0, duration_days:_svDuration, percent:0, deposits:[]};
-    closeSavingsSetup();
-    openSavingsDash();
-    svBoot();
+    const d = await res.json();
+    if (d.ok) {
+      _svAccountId = d.account_id;
+      closeSavingsP1();
+      setTimeout(() => {
+        document.getElementById('sv-account-id-display').textContent = d.account_id;
+        showEl('savings-waiting-overlay');
+        document.body.style.overflow = 'hidden';
+        // Refresh button label
+        const lbl = document.getElementById('savings-btn-label');
+        if (lbl) lbl.textContent = 'Savings Pending…';
+      }, 150);
+    } else {
+      st.textContent = d.error || 'Something went wrong.'; st.style.color='#dc2626';
+    }
   } catch(e) {
-    status.textContent = '⚠ Network error.'; btn.disabled=false; btn.textContent='🚀 Start Saving';
+    st.textContent = 'Network error. Please try again.'; st.style.color='#dc2626';
   }
 }
 
-// ── Dashboard modal ────────────────────────────────────────────
-function openSavingsDash() {
-  if (!_svState || !_svState.has_account) { openSavingsSetup(); return; }
-  const pct    = _svState.percent || 0;
-  const saved  = _svState.total_saved || 0;
-  const target = _svState.target_amount || 0;
-  const days   = _svState.duration_days || 0;
+// ── PERSON 2 SUBMIT ───────────────────────────────────────────────────────
+async function svSubmitP2() {
+  const st      = document.getElementById('sv-p2-status');
+  const acctId  = document.getElementById('p2-account-id').value.trim();
+  const name    = document.getElementById('p2-fullname').value.trim();
+  const email   = document.getElementById('p2-email').value.trim();
+  const phone   = document.getElementById('p2-phone').value.trim();
 
-  document.getElementById('sv-progress-bar').style.width = pct + '%';
-  document.getElementById('sv-pct-lbl').textContent   = pct + '%';
-  document.getElementById('sv-saved-lbl').textContent  = '$' + saved.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
-  document.getElementById('sv-target-lbl').textContent = '$' + target.toLocaleString('en',{minimumFractionDigits:0});
-  document.getElementById('sv-dur-lbl').textContent    = days + '-day plan · started ' + (_svState.started_at || '');
+  if (!acctId){ st.textContent = 'Please paste the Joint Account ID.'; st.style.color='#dc2626'; return; }
+  if (!name)  { st.textContent = 'Please enter your full name.'; st.style.color='#dc2626'; return; }
+  if (!email) { st.textContent = 'Please enter your email address.'; st.style.color='#dc2626'; return; }
+  if (!phone) { st.textContent = 'Please enter your phone number.'; st.style.color='#dc2626'; return; }
 
-  showEl('savings-dash-overlay');
-  document.body.style.overflow = 'hidden';
+  st.textContent = 'Activating…'; st.style.color='#4f46e5';
+  try {
+    const res = await fetch('/api/savings/register/person2', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ account_id: acctId, full_name: name, email, phone })
+    });
+    const d = await res.json();
+    if (d.ok) {
+      st.textContent = '✅ ' + (d.message || 'Account activated!'); st.style.color='#059669';
+      setTimeout(() => { closeSavingsP2(); }, 2200);
+    } else {
+      st.textContent = d.error || 'Something went wrong.'; st.style.color='#dc2626';
+    }
+  } catch(e) {
+    st.textContent = 'Network error. Please try again.'; st.style.color='#dc2626';
+  }
 }
-function closeSavingsDash() { hideEl('savings-dash-overlay'); document.body.style.overflow = ''; }
 
-// ── Deposit modal ──────────────────────────────────────────────
-function openSavingsDeposit() {
-  _svNetwork = 'ethereum';
-  document.getElementById('sv-dep-amount').value = '';
-  document.getElementById('sv-dep-status').textContent = '';
-  const btn = document.getElementById('sv-dep-btn');
-  btn.disabled = false; btn.textContent = "✅ I've Sent — Notify Admin";
-  document.querySelectorAll('.sv-net-btn').forEach(b => b.classList.remove('sv-net-active'));
-  const defBtn = document.querySelector('.sv-net-btn[data-net="ethereum"]');
-  if (defBtn) defBtn.classList.add('sv-net-active');
-  svRenderAddr('ethereum');
-  showEl('savings-deposit-overlay');
+// ── CHECK ACTIVATION STATUS (Person 1 waiting screen) ────────────────────
+async function svCheckStatus() {
+  const st = document.getElementById('sv-waiting-status');
+  st.textContent = 'Checking…';
+  try {
+    const r = await fetch('/api/savings/status');
+    const d = await r.json();
+    _svState = d;
+    if (d.is_active) {
+      st.textContent = '✅ Account activated! Opening dashboard…';
+      setTimeout(() => {
+        closeSavingsWaiting();
+        openSavingsDash();
+      }, 1000);
+    } else {
+      st.textContent = '⏳ Still waiting for Person 2 to register.';
+    }
+  } catch(e) {
+    st.textContent = 'Error checking status.';
+  }
 }
-function closeSavingsDeposit() { hideEl('savings-deposit-overlay'); document.body.style.overflow = ''; }
 
+// Copy account ID
+function svCopyAccountId() {
+  const id = document.getElementById('sv-account-id-display').textContent;
+  navigator.clipboard.writeText(id).catch(() => {});
+  const btn = event.target.closest('button');
+  if (btn) { btn.textContent = '✅ Copied!'; setTimeout(() => btn.textContent = '📋 Copy Account ID', 2000); }
+}
+
+// ── DASHBOARD LOAD ─────────────────────────────────────────────────────────
+async function svLoadDash() {
+  try {
+    const r = await fetch('/api/savings/status');
+    const d = await r.json();
+    _svState = d;
+    if (!d.is_active) { closeSavingsDash(); return; }
+    const bar    = document.getElementById('sv-progress-bar');
+    const saved  = document.getElementById('sv-saved-lbl');
+    const pct    = document.getElementById('sv-pct-lbl');
+    const target = document.getElementById('sv-target-lbl');
+    const dur    = document.getElementById('sv-dur-lbl');
+    const purp   = document.getElementById('sv-purpose-lbl');
+    if (bar)    bar.style.width    = (d.percent || 0) + '%';
+    if (saved)  saved.textContent  = '$' + (d.total_saved || 0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    if (pct)    pct.textContent    = (d.percent || 0) + '%';
+    if (target) target.textContent = '$' + (d.target_amount || 0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    if (dur)    dur.textContent    = (d.duration_days || '—') + ' days';
+    if (purp)   purp.textContent   = d.savings_purpose || '';
+  } catch(e) {}
+}
+
+// ── NETWORK SELECTOR ──────────────────────────────────────────────────────
 function svSelectNetwork(net, btn) {
   _svNetwork = net;
   document.querySelectorAll('.sv-net-btn').forEach(b => b.classList.remove('sv-net-active'));
   if (btn) btn.classList.add('sv-net-active');
-  svRenderAddr(net);
-}
-
-function svRenderAddr(net) {
-  const addr  = SV_ADDRS[net] || SV_ADDRS.ethereum;
-  const label = SV_NET_LABELS[net] || net;
-
-  document.getElementById('sv-dep-addr').textContent  = addr;
+  const addr  = SV_ADDRS[net] || '';
+  const label = SV_NET_LABELS[net] || net.toUpperCase();
   document.getElementById('sv-net-label').textContent = label;
-  document.getElementById('sv-copy-btn').textContent  = '📋 Copy Address';
-
-  // Card gradient
-  const card = document.getElementById('sv-addr-card');
-  card.style.background = net === 'bitcoin'
-    ? 'linear-gradient(145deg,#78350f,#b45309)'
-    : net === 'solana'
-    ? 'linear-gradient(145deg,#4c1d95,#7c3aed)'
-    : 'linear-gradient(145deg,#1e3a8a,#1e40af)';
-
-  // QR code
+  document.getElementById('sv-dep-addr').textContent = addr;
   const qrWrap = document.getElementById('sv-qr-img');
-  qrWrap.innerHTML = '<img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(addr) + '" width="160" height="160" style="border-radius:10px;border:3px solid rgba(255,255,255,.3);padding:3px;background:#fff;" alt="QR">';
-}
-
-function svCopyAddr() {
-  const addr = document.getElementById('sv-dep-addr').textContent.trim();
-  navigator.clipboard.writeText(addr).catch(() => {});
-  const btn = document.getElementById('sv-copy-btn');
-  btn.textContent = '✅ Copied!';
-  setTimeout(() => { btn.textContent = '📋 Copy Address'; }, 1800);
-}
-
-async function svSubmitDeposit() {
-  const amount = parseFloat(document.getElementById('sv-dep-amount').value) || 0;
-  const status = document.getElementById('sv-dep-status');
-  const btn    = document.getElementById('sv-dep-btn');
-
-  if (amount <= 0) { status.textContent = '⚠ Please enter an amount.'; status.style.color='#dc2626'; return; }
-
-  btn.disabled = true; btn.textContent = 'Submitting…';
-  status.textContent = '';
-
-  try {
-    const res = await fetch('/api/savings/deposit', {
-      method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({amount_usd: amount, network: _svNetwork}),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      status.textContent = '⚠ ' + (data.error||'Error'); status.style.color='#dc2626';
-      btn.disabled=false; btn.textContent="✅ I've Sent — Notify Admin"; return;
-    }
-    status.textContent = '✅ ' + (data.message||'Deposit submitted!');
-    status.style.color = '#059669';
-    setTimeout(() => { closeSavingsDeposit(); openSavingsDash(); }, 2200);
-  } catch(e) {
-    status.textContent = '⚠ Network error.'; status.style.color='#dc2626';
-    btn.disabled=false; btn.textContent="✅ I've Sent — Notify Admin";
+  if (qrWrap && window.QRCode) {
+    qrWrap.innerHTML = '';
+    new QRCode(qrWrap, { text: addr, width: 100, height: 100, correctLevel: QRCode.CorrectLevel.M });
   }
 }
 
-// ── Transaction history modal ──────────────────────────────────
-async function openSavingsTxHistory() {
-  showEl('savings-tx-overlay');
-  document.body.style.overflow = 'hidden';
-  const listEl = document.getElementById('sv-tx-list');
-  listEl.innerHTML = '<div style="text-align:center;color:var(--text3);font-size:13px;padding:20px;">Loading…</div>';
+function svCopyAddr() {
+  const addr = document.getElementById('sv-dep-addr').textContent;
+  navigator.clipboard.writeText(addr).catch(() => {});
+  const btn = document.getElementById('sv-copy-btn');
+  if (btn) { btn.textContent = '✅ Copied!'; setTimeout(() => btn.textContent = '📋 Copy Address', 2000); }
+}
 
+// ── SUBMIT DEPOSIT ────────────────────────────────────────────────────────
+async function svSubmitDeposit() {
+  const st  = document.getElementById('sv-dep-status');
+  const amt = parseFloat(document.getElementById('sv-dep-amount').value) || 0;
+  if (amt <= 0) { st.textContent = 'Enter a deposit amount.'; st.style.color='#dc2626'; return; }
+
+  st.textContent = 'Submitting…'; st.style.color='#059669';
+  try {
+    const res = await fetch('/api/savings/deposit', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ network: _svNetwork, amount_usd: amt })
+    });
+    const d = await res.json();
+    if (d.ok) {
+      st.textContent = '✅ ' + d.message; st.style.color='#059669';
+      document.getElementById('sv-dep-amount').value = '';
+      setTimeout(() => { closeSavingsDeposit(); openSavingsDash(); }, 2200);
+    } else {
+      st.textContent = d.error || 'Something went wrong.'; st.style.color='#dc2626';
+    }
+  } catch(e) {
+    st.textContent = 'Network error. Please try again.'; st.style.color='#dc2626';
+  }
+}
+
+// ── TX HISTORY ────────────────────────────────────────────────────────────
+async function svLoadTx() {
+  const list = document.getElementById('sv-tx-list');
+  list.innerHTML = '<div style="text-align:center;color:var(--text3);font-size:13px;padding:20px;">Loading…</div>';
   try {
     const r = await fetch('/api/savings/transactions');
     const d = await r.json();
     if (!d.transactions || d.transactions.length === 0) {
-      listEl.innerHTML = '<div style="text-align:center;padding:28px;"><div style="font-size:36px;margin-bottom:10px;">📭</div><div style="color:var(--text3);font-size:14px;font-weight:600;">No confirmed deposits yet.</div><div style="color:var(--text3);font-size:12px;margin-top:4px;">Admin confirms deposits and they appear here.</div></div>';
+      list.innerHTML = '<div style="text-align:center;color:var(--text3);font-size:13px;padding:20px;">No confirmed deposits yet.</div>';
       return;
     }
-    listEl.innerHTML = d.transactions.map(tx => `
-      <div style="background:var(--surface2,#f8fafc);border:1.5px solid rgba(16,185,129,.25);border-radius:12px;padding:13px 15px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
-          <div style="font-size:15px;font-weight:800;color:#059669;">+$${Number(tx.amount_usd).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
-          <span style="background:#d1fae5;color:#065f46;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid #6ee7b7;">✅ Confirmed</span>
+    list.innerHTML = d.transactions.map(tx => `
+      <div style="background:var(--surface2);border-radius:12px;padding:12px 14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <strong style="color:#059669;font-size:15px;">+$${tx.amount_usd.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</strong>
+          <span style="font-size:11px;color:var(--text3);font-family:var(--mono);">${tx.deposit_network.toUpperCase()}</span>
         </div>
-        <div style="font-size:12px;color:var(--text3);display:flex;gap:12px;flex-wrap:wrap;">
-          <span>🌐 ${tx.deposit_network.toUpperCase()}</span>
-          <span>🕒 ${tx.confirmed_at}</span>
-          ${tx.admin_note ? '<span>📝 ' + tx.admin_note + '</span>' : ''}
-        </div>
+        <div style="font-size:11px;color:var(--text3);">${tx.confirmed_at}</div>
+        ${tx.admin_note ? `<div style="font-size:11px;color:var(--text2);margin-top:3px;">📝 ${tx.admin_note}</div>` : ''}
       </div>
     `).join('');
   } catch(e) {
-    listEl.innerHTML = '<div style="text-align:center;color:#dc2626;font-size:13px;padding:20px;">Failed to load transactions.</div>';
+    list.innerHTML = '<div style="text-align:center;color:#dc2626;font-size:13px;padding:20px;">Failed to load. Please try again.</div>';
   }
 }
-function closeSavingsTx() { hideEl('savings-tx-overlay'); document.body.style.overflow = ''; }
 </script>
 
 {% endblock %}
