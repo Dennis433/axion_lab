@@ -118,10 +118,11 @@ class SavingsAccount(db.Model):
     """
     One joint savings plan per user at a time.
 
-    Person 1 (the account creator) fills in all fields including target_amount.
-    Person 2 fills in their personal details but NOT target_amount.
-    The account is 'pending' until person 2 completes registration, then becomes 'active'.
-    The savings dashboard is hidden until status == 'active'.
+    Person 1 (the account creator) fills in their details + target_amount.
+    Person 2 fills in their details on the SAME account (shared login) — no account_id needed.
+    The account is 'pending' until person 2 completes their details, then becomes 'active'.
+    Withdrawal is ONLY allowed when status == 'completed' (target reached).
+    duration_days has been removed — only the savings target governs completion.
     """
     __tablename__ = "savings_accounts"
 
@@ -142,12 +143,12 @@ class SavingsAccount(db.Model):
     p2_joined_at     = db.Column(db.DateTime,    nullable=True)
 
     # ── Plan metadata ────────────────────────────────────────────────────────
-    duration_days = db.Column(db.Integer, nullable=True)         # e.g. 90
+    # duration_days removed — only target governs completion
     total_saved   = db.Column(db.Float, default=0.0)
-    # 'pending'  = waiting for person 2
-    # 'active'   = both persons registered, dashboard unlocked
-    # 'completed'= target reached
-    # 'paused'   = admin-paused
+    # 'pending'   = waiting for person 2
+    # 'active'    = both persons registered, dashboard unlocked
+    # 'completed' = target reached — withdrawal now allowed
+    # 'paused'    = admin-paused
     status        = db.Column(db.String(20), default="pending")
     started_at    = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at    = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
