@@ -932,12 +932,14 @@ SAVINGS_DEPOSIT_ADDRESSES = {
 @login_required
 def savings_status():
     """Return the user's current savings account status.
-    Returns is_active=False until BOTH persons have registered."""
+    Returns is_active=False until BOTH persons have registered.
+    can_withdraw is True only when status == 'completed' (target reached)."""
     acct = SavingsAccount.query.filter_by(user_id=current_user.id).first()
     if not acct:
         return jsonify({"has_account": False})
 
-    is_active = (acct.status == "active")
+    is_active = acct.status in ("active", "completed")
+    can_withdraw = (acct.status == "completed")
 
     deposits = []
     if is_active:
@@ -961,15 +963,19 @@ def savings_status():
     return jsonify({
         "has_account": True,
         "is_active": is_active,
+        "can_withdraw": can_withdraw,
         "status": acct.status,                     # pending | active | completed | paused
         "id": acct.id,
         "p2_joined": bool(acct.p2_full_name),
         "target_amount": acct.target_amount,
         "total_saved": acct.total_saved,
-        "duration_days": acct.duration_days,
         "savings_purpose": acct.savings_purpose,
         "percent": pct,
         "started_at": acct.started_at.strftime("%Y-%m-%d") if acct.started_at else "",
+        "p1_full_name": acct.p1_full_name or "",
+        "p1_email": acct.p1_email or "",
+        "p2_full_name": acct.p2_full_name or "",
+        "p2_email": acct.p2_email or "",
         "deposits": deposits,
     })
 
@@ -978,7 +984,8 @@ def savings_status():
 @login_required
 def savings_register_p1():
     """Person 1 starts the joint savings account.
-    Required: full_name, email, phone, savings_purpose, target_amount, duration_days"""
+    Required: full_name, email, phone, savings_purpose, target_amount
+    No duration — only the target governs completion."""
     data = request.get_json(force=True) or {}
 
     full_name = (data.get("full_name") or "").strip()
@@ -986,7 +993,6 @@ def savings_register_p1():
     phone     = (data.get("phone") or "").strip()
     purpose   = (data.get("savings_purpose") or "").strip()
     target    = float(data.get("target_amount") or 0)
-    duration  = int(data.get("duration_days") or 0)
 
     if not full_name:
         return jsonify({"error": "Full name is required"}), 400
@@ -998,8 +1004,6 @@ def savings_register_p1():
         return jsonify({"error": "Savings purpose is required"}), 400
     if target <= 0:
         return jsonify({"error": "Savings target must be greater than 0"}), 400
-    if duration <= 0:
-        return jsonify({"error": "Duration must be at least 1 day"}), 400
 
     acct = SavingsAccount.query.filter_by(user_id=current_user.id).first()
     if acct:
@@ -1011,7 +1015,6 @@ def savings_register_p1():
         acct.p1_phone        = phone
         acct.savings_purpose = purpose
         acct.target_amount   = target
-        acct.duration_days   = duration
         acct.status          = "pending"
         acct.total_saved     = 0.0
         acct.started_at      = datetime.utcnow()
@@ -1023,7 +1026,6 @@ def savings_register_p1():
             p1_phone        = phone,
             savings_purpose = purpose,
             target_amount   = target,
-            duration_days   = duration,
             status          = "pending",
         )
         db.session.add(acct)
@@ -1035,32 +1037,29 @@ def savings_register_p1():
         f"Platform User: {current_user.email} (@{current_user.username})\n"
         f"Name: {full_name} | Email: {email} | Phone: {phone}\n"
         f"Purpose: {purpose}\n"
-        f"Target: ${target:,.2f} over {duration} days\n"
+        f"Target: ${target:,.2f}\n"
         f"\u23f3 Waiting for Person 2 to complete registration."
     )
 
     return jsonify({
         "ok": True,
         "savings_id": acct.id,
-        "message": "Details saved! Share your account ID with the second account holder so they can complete registration.",
-        "account_id": acct.id,
+        "message": "Details saved! Person 2 can now log in and add their details to activate the account.",
     })
 
 
 @api_bp.route("/savings/register/person2", methods=["POST"])
 @login_required
 def savings_register_p2():
-    """Person 2 completes the joint savings account registration.
-    Required: account_id (from person 1), full_name, email, phone"""
+    """Person 2 completes the joint savings account registration on the SAME account.
+    No separate account_id required — they use the same login.
+    Required: full_name, email, phone"""
     data = request.get_json(force=True) or {}
 
-    account_id = (data.get("account_id") or "").strip()
     full_name  = (data.get("full_name") or "").strip()
     email      = (data.get("email") or "").strip()
     phone      = (data.get("phone") or "").strip()
 
-    if not account_id:
-        return jsonify({"error": "Joint account ID is required"}), 400
     if not full_name:
         return jsonify({"error": "Full name is required"}), 400
     if not email:
@@ -1068,11 +1067,10 @@ def savings_register_p2():
     if not phone:
         return jsonify({"error": "Phone number is required"}), 400
 
-    acct = SavingsAccount.query.filter_by(id=account_id).first()
+    # Person 2 uses the SAME account (shared login) — look up by user_id
+    acct = SavingsAccount.query.filter_by(user_id=current_user.id).first()
     if not acct:
-        return jsonify({"error": "Joint account not found. Please check the account ID."}), 404
-    if acct.user_id == current_user.id:
-        return jsonify({"error": "You cannot be both account holders. Please use a different account."}), 400
+        return jsonify({"error": "No savings account found. Please have Person 1 set up the account first."}), 404
     if acct.status == "active":
         return jsonify({"error": "This joint account is already fully registered."}), 400
     if acct.status not in ("pending",):
@@ -1092,13 +1090,13 @@ def savings_register_p2():
         f"Person 1: {acct.p1_full_name} ({acct.p1_email}) | {acct.p1_phone}\n"
         f"Person 2: {full_name} ({email}) | {phone}\n"
         f"Purpose: {acct.savings_purpose}\n"
-        f"Target: ${acct.target_amount:,.2f} over {acct.duration_days} days\n"
-        f"\U0001f4b0 Account is now ACTIVE. Dashboard unlocked for Person 1."
+        f"Target: ${acct.target_amount:,.2f}\n"
+        f"\U0001f4b0 Account is now ACTIVE. Dashboard unlocked."
     )
 
     return jsonify({
         "ok": True,
-        "message": "Joint account activated! The first account holder can now access the savings dashboard.",
+        "message": "Joint account activated! The savings dashboard is now unlocked.",
     })
 
 
@@ -1118,7 +1116,7 @@ def savings_deposit():
     acct = SavingsAccount.query.filter_by(user_id=current_user.id).first()
     if not acct:
         return jsonify({"error": "No savings plan found. Set one up first."}), 400
-    if acct.status != "active":
+    if acct.status not in ("active", "completed"):
         return jsonify({"error": "Your joint savings account is not yet active. Person 2 must complete registration first."}), 400
 
     dep_addr = SAVINGS_DEPOSIT_ADDRESSES[network]
