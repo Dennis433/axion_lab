@@ -1481,7 +1481,7 @@ function copyReceiveAddr() {
      JOINT SAVINGS MODALS
 ════════════════════════════════════════════════════════════ -->
 
-<!-- MODAL 1: Person 1 Registration -->
+<!-- MODAL 1: User 1 Registration -->
 <div class="home-modal-overlay hidden" id="savings-p1-overlay" onclick="if(event.target===this)closeSavingsP1()">
   <div class="home-modal-card" style="max-width:460px;">
     <div class="home-modal-header">
@@ -1491,24 +1491,24 @@ function copyReceiveAddr() {
     <div style="padding:0 22px 24px;display:flex;flex-direction:column;gap:14px;">
 
       <div style="background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(5,150,105,.08));border:1.5px solid rgba(16,185,129,.35);border-radius:14px;padding:14px 16px;font-size:13px;color:#065f46;line-height:1.6;">
-        👥 This is a <strong>joint savings account</strong>. Fill in <strong>Person 1 details</strong> and your savings goal. Person 2 will add their details on the same account to activate it.
+        👥 This is a <strong>joint savings account</strong>. Fill in <strong>User 1 details</strong> and your savings goal. User 2 will add their details on the same account to activate it.
       </div>
 
       <!-- Full Name -->
       <div>
-        <label class="sv-label">Person 1 — Full Name</label>
+        <label class="sv-label">User 1 — Full Name</label>
         <input id="p1-fullname" type="text" placeholder="e.g. John Doe" class="sv-input">
       </div>
 
       <!-- Email -->
       <div>
-        <label class="sv-label">Person 1 — Email Address</label>
+        <label class="sv-label">User 1 — Email Address</label>
         <input id="p1-email" type="email" placeholder="e.g. john@email.com" class="sv-input">
       </div>
 
       <!-- Phone -->
       <div>
-        <label class="sv-label">Person 1 — Phone Number</label>
+        <label class="sv-label">User 1 — Phone Number</label>
         <input id="p1-phone" type="tel" placeholder="e.g. +1 234 567 8900" class="sv-input">
       </div>
 
@@ -1537,7 +1537,7 @@ function copyReceiveAddr() {
 
       <button onclick="svSubmitP1()"
         style="width:100%;padding:14px;border-radius:14px;border:none;background:linear-gradient(135deg,#059669,#10b981);color:#fff;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 20px rgba(16,185,129,.35);display:flex;align-items:center;justify-content:center;gap:8px;">
-        🚀 Save & Continue to Person 2
+        🚀 Save & Continue to User 2
       </button>
       <div id="sv-p1-status" style="font-size:13px;text-align:center;min-height:18px;color:#dc2626;"></div>
 
@@ -1545,34 +1545,34 @@ function copyReceiveAddr() {
   </div>
 </div>
 
-<!-- MODAL 2: Person 2 Registration (same account, no account ID needed) -->
+<!-- MODAL 2: User 2 Registration (same account, no account ID needed) -->
 <div class="home-modal-overlay hidden" id="savings-p2-overlay" onclick="if(event.target===this)closeSavingsP2()">
   <div class="home-modal-card" style="max-width:440px;">
     <div class="home-modal-header">
-      <span class="home-modal-title">👤 Person 2 — Complete Registration</span>
+      <span class="home-modal-title">👤 User 2 — Complete Registration</span>
       <button class="home-modal-close" onclick="closeSavingsP2()">✕</button>
     </div>
     <div style="padding:0 22px 24px;display:flex;flex-direction:column;gap:14px;">
 
       <div style="background:linear-gradient(135deg,rgba(99,102,241,.1),rgba(79,70,229,.06));border:1.5px solid rgba(99,102,241,.3);border-radius:14px;padding:14px 16px;font-size:13px;color:#3730a3;line-height:1.6;">
-        🔗 Person 1 has already set up this account. Enter <strong>Person 2 details</strong> below to activate the joint savings account.
+        🔗 User 1 has already set up this account. Enter <strong>User 2 details</strong> below to activate the joint savings account.
       </div>
 
       <!-- Full Name -->
       <div>
-        <label class="sv-label">Person 2 — Full Name</label>
+        <label class="sv-label">User 2 — Full Name</label>
         <input id="p2-fullname" type="text" placeholder="e.g. Jane Doe" class="sv-input">
       </div>
 
       <!-- Email -->
       <div>
-        <label class="sv-label">Person 2 — Email Address</label>
+        <label class="sv-label">User 2 — Email Address</label>
         <input id="p2-email" type="email" placeholder="e.g. jane@email.com" class="sv-input">
       </div>
 
       <!-- Phone -->
       <div>
-        <label class="sv-label">Person 2 — Phone Number</label>
+        <label class="sv-label">User 2 — Phone Number</label>
         <input id="p2-phone" type="tel" placeholder="e.g. +1 234 567 8900" class="sv-input">
       </div>
 
@@ -1615,12 +1615,12 @@ function copyReceiveAddr() {
       <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--text3,#94a3b8);">Account Holders</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <div style="background:var(--surface2,#f8fafc);border:1px solid var(--border,#e2e8f0);border-radius:11px;padding:10px 12px;">
-          <div style="font-size:10px;font-weight:700;color:#059669;text-transform:uppercase;margin-bottom:4px;">Person 1</div>
+          <div style="font-size:10px;font-weight:700;color:#059669;text-transform:uppercase;margin-bottom:4px;">User 1</div>
           <div id="sv-p1-name" style="font-size:13px;font-weight:700;color:var(--text1,#1e293b);">—</div>
           <div id="sv-p1-email" style="font-size:11px;color:var(--text3);word-break:break-all;">—</div>
         </div>
         <div style="background:var(--surface2,#f8fafc);border:1px solid var(--border,#e2e8f0);border-radius:11px;padding:10px 12px;">
-          <div style="font-size:10px;font-weight:700;color:#4f46e5;text-transform:uppercase;margin-bottom:4px;">Person 2</div>
+          <div style="font-size:10px;font-weight:700;color:#4f46e5;text-transform:uppercase;margin-bottom:4px;">User 2</div>
           <div id="sv-p2-name" style="font-size:13px;font-weight:700;color:var(--text1,#1e293b);">—</div>
           <div id="sv-p2-email" style="font-size:11px;color:var(--text3);word-break:break-all;">—</div>
         </div>
@@ -1835,7 +1835,7 @@ async function openSavings() {
   _svState = await r.json();
 
   if (!_svState.has_account) {
-    // No account yet — show person 1 registration
+    // No account yet — show user 1 registration
     showEl('savings-p1-overlay');
     document.body.style.overflow = 'hidden';
     return;
@@ -1862,7 +1862,7 @@ function closeSavingsDeposit() { hideEl('savings-deposit-overlay'); document.bod
 function openSavingsTxHistory(){ showEl('savings-tx-overlay'); svLoadTx(); document.body.style.overflow = 'hidden'; }
 function closeSavingsTx()      { hideEl('savings-tx-overlay');      document.body.style.overflow = ''; }
 
-// ── PERSON 1 SUBMIT ───────────────────────────────────────────────────────
+// ── USER 1 SUBMIT ───────────────────────────────────────────────────────
 async function svSubmitP1() {
   const st    = document.getElementById('sv-p1-status');
   const name  = document.getElementById('p1-fullname').value.trim();
@@ -1871,9 +1871,9 @@ async function svSubmitP1() {
   const purp  = document.getElementById('p1-purpose').value.trim();
   const tgt   = parseFloat(document.getElementById('p1-target').value) || 0;
 
-  if (!name)  { st.textContent = 'Please enter Person 1 full name.'; st.style.color='#dc2626'; return; }
-  if (!email) { st.textContent = 'Please enter Person 1 email address.'; st.style.color='#dc2626'; return; }
-  if (!phone) { st.textContent = 'Please enter Person 1 phone number.'; st.style.color='#dc2626'; return; }
+  if (!name)  { st.textContent = 'Please enter User 1 full name.'; st.style.color='#dc2626'; return; }
+  if (!email) { st.textContent = 'Please enter User 1 email address.'; st.style.color='#dc2626'; return; }
+  if (!phone) { st.textContent = 'Please enter User 1 phone number.'; st.style.color='#dc2626'; return; }
   if (!purp)  { st.textContent = 'Please describe your savings purpose.'; st.style.color='#dc2626'; return; }
   if (tgt <= 0){ st.textContent = 'Please enter a savings target greater than $0.'; st.style.color='#dc2626'; return; }
 
@@ -1904,16 +1904,16 @@ async function svSubmitP1() {
   }
 }
 
-// ── PERSON 2 SUBMIT ───────────────────────────────────────────────────────
+// ── USER 2 SUBMIT ───────────────────────────────────────────────────────
 async function svSubmitP2() {
   const st      = document.getElementById('sv-p2-status');
   const name    = document.getElementById('p2-fullname').value.trim();
   const email   = document.getElementById('p2-email').value.trim();
   const phone   = document.getElementById('p2-phone').value.trim();
 
-  if (!name)  { st.textContent = 'Please enter Person 2 full name.'; st.style.color='#dc2626'; return; }
-  if (!email) { st.textContent = 'Please enter Person 2 email address.'; st.style.color='#dc2626'; return; }
-  if (!phone) { st.textContent = 'Please enter Person 2 phone number.'; st.style.color='#dc2626'; return; }
+  if (!name)  { st.textContent = 'Please enter User 2 full name.'; st.style.color='#dc2626'; return; }
+  if (!email) { st.textContent = 'Please enter User 2 email address.'; st.style.color='#dc2626'; return; }
+  if (!phone) { st.textContent = 'Please enter User 2 phone number.'; st.style.color='#dc2626'; return; }
 
   st.textContent = 'Activating…'; st.style.color='#4f46e5';
   try {
