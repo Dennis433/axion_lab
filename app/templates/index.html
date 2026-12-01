@@ -1627,16 +1627,22 @@ function copyReceiveAddr() {
       </div>
     </div>
 
-    <!-- Withdraw notice -->
-    <div id="sv-withdraw-notice" style="display:none;margin:12px 22px 0;background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(5,150,105,.08));border:1.5px solid rgba(16,185,129,.4);border-radius:12px;padding:12px 14px;font-size:12px;color:#065f46;">
-      🎉 <strong>Target reached!</strong> You may now request a withdrawal. Contact support or the admin panel to initiate your payout.
-    </div>
-    <div id="sv-no-withdraw-notice" style="margin:12px 22px 0;background:#fef3c7;border:1px solid #fcd34d;border-radius:12px;padding:12px 14px;font-size:12px;color:#92400e;">
-      🔒 <strong>Withdrawal locked</strong> — funds can only be withdrawn once the savings target is fully reached.
+    <!-- Pending payment page (shown while a deposit awaits admin confirmation) -->
+    <div id="sv-pending-panel" style="display:none;margin:14px 22px 0;background:linear-gradient(135deg,rgba(251,191,36,.18),rgba(245,158,11,.1));border:1.5px solid #fcd34d;border-radius:14px;padding:16px;text-align:center;">
+      <div style="font-size:30px;line-height:1;margin-bottom:8px;">⏳</div>
+      <div style="font-size:15px;font-weight:800;color:#92400e;margin-bottom:4px;">Payment Pending</div>
+      <div style="font-size:12px;color:#92400e;line-height:1.6;">
+        Your deposit of <strong id="sv-pending-amt">$0.00</strong> is awaiting admin confirmation.
+        Your savings balance will update automatically once it is confirmed.
+      </div>
+      <div style="font-size:11px;color:#b45309;margin-top:8px;">You can check its status in Transaction History.</div>
     </div>
 
+    <!-- Withdraw notice (lock message appears here on click) -->
+    <div id="sv-withdraw-msg" style="display:none;margin:12px 22px 0;border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.6;"></div>
+
     <div style="padding:16px 22px;display:flex;flex-direction:column;gap:12px;">
-      <button onclick="openSavingsDeposit()"
+      <button id="sv-deposit-btn" onclick="openSavingsDeposit()"
         style="width:100%;padding:13px;border-radius:13px;border:none;background:linear-gradient(135deg,#059669,#10b981);color:#fff;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 4px 16px rgba(16,185,129,.35);display:flex;align-items:center;justify-content:center;gap:8px;">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 2v14m0 0l-4-4m4 4l4-4M4 20h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Deposit Funds
@@ -1646,6 +1652,11 @@ function copyReceiveAddr() {
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Transaction History
       </button>
+      <button id="sv-withdraw-btn" onclick="svRequestWithdraw()"
+        style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #cbd5e1;background:var(--surface2,#f8fafc);color:var(--text2,#475569);font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
+        🔒 Withdraw Funds
+      </button>
+      <div id="sv-withdraw-hint" style="font-size:11px;text-align:center;color:var(--text3,#94a3b8);margin-top:-4px;">Unlocks when the savings target is reached.</div>
     </div>
   </div>
 </div>
@@ -1811,7 +1822,7 @@ async function svBoot() {
     if (!_svState.has_account) return;
 
     if (_svState.is_active) {
-      if (lbl) lbl.textContent = 'My Savings';
+      if (lbl) lbl.textContent = _svState.has_pending_deposit ? 'Payment Pending…' : 'My Savings';
       if (badge) {
         badge.textContent = _svState.percent + '%';
         badge.style.display = '';
@@ -1964,17 +1975,80 @@ async function svLoadDash() {
     if (p2name) p2name.textContent = d.p2_full_name || '—';
     if (p2mail) p2mail.textContent = d.p2_email || '—';
 
-    // Withdraw lock / unlock
-    const withdrawNotice   = document.getElementById('sv-withdraw-notice');
-    const noWithdrawNotice = document.getElementById('sv-no-withdraw-notice');
-    if (d.can_withdraw) {
-      if (withdrawNotice)   withdrawNotice.style.display   = '';
-      if (noWithdrawNotice) noWithdrawNotice.style.display = 'none';
+    // Pending payment page
+    const pendPanel = document.getElementById('sv-pending-panel');
+    const pendAmt   = document.getElementById('sv-pending-amt');
+    const depBtn    = document.getElementById('sv-deposit-btn');
+    if (d.has_pending_deposit) {
+      if (pendPanel) pendPanel.style.display = '';
+      if (pendAmt)   pendAmt.textContent = '$' + (d.pending_amount || 0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+      if (depBtn)    depBtn.style.display = 'none';   // avoid duplicate submissions while one is pending
     } else {
-      if (withdrawNotice)   withdrawNotice.style.display   = 'none';
-      if (noWithdrawNotice) noWithdrawNotice.style.display = '';
+      if (pendPanel) pendPanel.style.display = 'none';
+      if (depBtn)    depBtn.style.display = '';
     }
+
+    // Withdraw button: always clickable; locked message shown on click until target reached
+    const wBtn  = document.getElementById('sv-withdraw-btn');
+    const wHint = document.getElementById('sv-withdraw-hint');
+    if (wBtn) {
+      if (d.can_withdraw) {
+        wBtn.textContent = '💸 Withdraw Funds';
+        wBtn.style.borderColor = '#059669';
+        wBtn.style.background  = 'linear-gradient(135deg,#059669,#10b981)';
+        wBtn.style.color       = '#fff';
+      } else {
+        wBtn.textContent = '🔒 Withdraw Funds';
+        wBtn.style.borderColor = '#cbd5e1';
+        wBtn.style.background  = 'var(--surface2,#f8fafc)';
+        wBtn.style.color       = 'var(--text2,#475569)';
+      }
+    }
+    if (wHint) wHint.textContent = d.can_withdraw
+      ? 'Target reached — you can request your payout.'
+      : 'Unlocks when the savings target is reached.';
   } catch(e) {}
+}
+
+// ── WITHDRAW (locked until target reached) ───────────────────────────────
+function svShowWithdrawMsg(text, kind) {
+  const m = document.getElementById('sv-withdraw-msg');
+  if (!m) return;
+  const styles = {
+    locked:  'background:#fef3c7;border:1px solid #fcd34d;color:#92400e;',
+    success: 'background:#d1fae5;border:1px solid #6ee7b7;color:#065f46;',
+    error:   'background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;',
+  };
+  m.setAttribute('style', 'display:block;margin:12px 22px 0;border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.6;' + (styles[kind] || styles.locked));
+  m.textContent = text;
+}
+
+async function svRequestWithdraw() {
+  const d = _svState || {};
+  const target = d.target_amount || 0;
+  const saved  = d.total_saved || 0;
+
+  // Locked: show the reason instead of submitting
+  if (!d.can_withdraw) {
+    const remaining = Math.max(0, target - saved);
+    svShowWithdrawMsg(
+      '🔒 Locked. You have saved $' + saved.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) +
+      ' of your $' + target.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) +
+      ' target. $' + remaining.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) +
+      ' more is needed before you can withdraw.',
+      'locked'
+    );
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/savings/withdraw', { method: 'POST', headers: {'Content-Type':'application/json'} });
+    const r = await res.json();
+    if (res.ok && r.ok) svShowWithdrawMsg('✅ ' + r.message, 'success');
+    else svShowWithdrawMsg('🔒 ' + (r.error || 'Withdrawal is locked.'), res.status === 403 ? 'locked' : 'error');
+  } catch(e) {
+    svShowWithdrawMsg('Network error. Please try again.', 'error');
+  }
 }
 
 // ── NETWORK SELECTOR ──────────────────────────────────────────────────────
