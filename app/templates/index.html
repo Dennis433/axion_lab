@@ -1713,7 +1713,7 @@ function copyReceiveAddr() {
       <div id="sv-addr-card" style="background:linear-gradient(145deg,#1e3a8a,#1e40af);border-radius:14px;padding:16px 18px;">
         <div id="sv-net-label" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.7);margin-bottom:10px;">Ethereum (ERC-20)</div>
         <div id="sv-qr-wrap" style="text-align:center;margin-bottom:12px;">
-          <div id="sv-qr-img" style="display:inline-block;"></div>
+          <img id="sv-qr-img" src="" width="120" height="120" style="border-radius:10px;display:block;margin:0 auto;background:#fff;padding:6px;" alt="QR code">
           <div style="font-size:11px;color:rgba(255,255,255,.65);margin-top:5px;">Scan to send</div>
         </div>
         <code id="sv-dep-addr" style="display:block;font-family:var(--mono);font-size:12px;line-height:1.7;word-break:break-all;background:rgba(255,255,255,.12);padding:10px 12px;border-radius:8px;color:#fff;margin-bottom:10px;">0x9901E676D0a27e2B5D3DC9fc9fe227F003F559cf</code>
@@ -1986,10 +1986,9 @@ function svSelectNetwork(net, btn) {
   const label = SV_NET_LABELS[net] || net.toUpperCase();
   document.getElementById('sv-net-label').textContent = label;
   document.getElementById('sv-dep-addr').textContent = addr;
-  const qrWrap = document.getElementById('sv-qr-img');
-  if (qrWrap && window.QRCode) {
-    qrWrap.innerHTML = '';
-    new QRCode(qrWrap, { text: addr, width: 100, height: 100, correctLevel: QRCode.CorrectLevel.M });
+  const qrImg = document.getElementById('sv-qr-img');
+  if (qrImg && addr) {
+    qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=' + encodeURIComponent(addr);
   }
 }
 
