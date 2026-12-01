@@ -960,10 +960,16 @@ def savings_status():
     if acct.target_amount and acct.target_amount > 0:
         pct = min(100, round((acct.total_saved / acct.target_amount) * 100, 1))
 
+    pending_deps = [d for d in acct.deposits if d.status == "pending"]
+    pending_amount = round(sum(float(d.amount_usd or 0) for d in pending_deps), 2)
+
     return jsonify({
         "has_account": True,
         "is_active": is_active,
         "can_withdraw": can_withdraw,
+        "has_pending_deposit": bool(pending_deps),
+        "pending_amount": pending_amount,
+        "remaining": max(0.0, round((acct.target_amount or 0) - (acct.total_saved or 0), 2)),
         "status": acct.status,                     # pending | active | completed | paused
         "id": acct.id,
         "p2_joined": bool(acct.p2_full_name),
@@ -1145,6 +1151,34 @@ def savings_deposit():
         "ok": True,
         "deposit_id": deposit.id,
         "message": f"Deposit of ${amount:,.2f} submitted! Admin will verify and credit your savings shortly.",
+    })
+
+
+@api_bp.route("/savings/withdraw", methods=["POST"])
+@login_required
+def savings_withdraw():
+    """Withdrawal request. Only accepted once the savings target has been reached."""
+    acct = SavingsAccount.query.filter_by(user_id=current_user.id).first()
+    if not acct:
+        return jsonify({"error": "No savings plan found."}), 404
+
+    target = float(acct.target_amount or 0)
+    saved  = float(acct.total_saved or 0)
+    if acct.status != "completed" or target <= 0 or saved < target:
+        remaining = max(0.0, target - saved)
+        return jsonify({
+            "error": f"Withdrawal is locked until your savings target is reached. ${remaining:,.2f} still to go."
+        }), 403
+
+    notify_admin(
+        f"\U0001f4e4 <b>SAVINGS WITHDRAWAL REQUEST</b>\n"
+        f"User: {current_user.email} (@{current_user.username})\n"
+        f"Total Saved: ${saved:,.2f} / Target: ${target:,.2f}\n"
+        f"Account ID: {acct.id}"
+    )
+    return jsonify({
+        "ok": True,
+        "message": "Withdrawal request submitted. Admin will process your payout shortly.",
     })
 
 
