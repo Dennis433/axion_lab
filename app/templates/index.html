@@ -1491,24 +1491,24 @@ function copyReceiveAddr() {
     <div style="padding:0 22px 24px;display:flex;flex-direction:column;gap:14px;">
 
       <div style="background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(5,150,105,.08));border:1.5px solid rgba(16,185,129,.35);border-radius:14px;padding:14px 16px;font-size:13px;color:#065f46;line-height:1.6;">
-        👥 This is a <strong>joint savings account</strong>. Fill in your details and savings goal. A second account holder must also register before the dashboard is unlocked.
+        👥 This is a <strong>joint savings account</strong>. Fill in <strong>Person 1 details</strong> and your savings goal. Person 2 will add their details on the same account to activate it.
       </div>
 
       <!-- Full Name -->
       <div>
-        <label class="sv-label">Full Name</label>
+        <label class="sv-label">Person 1 — Full Name</label>
         <input id="p1-fullname" type="text" placeholder="e.g. John Doe" class="sv-input">
       </div>
 
       <!-- Email -->
       <div>
-        <label class="sv-label">Email Address</label>
+        <label class="sv-label">Person 1 — Email Address</label>
         <input id="p1-email" type="email" placeholder="e.g. john@email.com" class="sv-input">
       </div>
 
       <!-- Phone -->
       <div>
-        <label class="sv-label">Phone Number</label>
+        <label class="sv-label">Person 1 — Phone Number</label>
         <input id="p1-phone" type="tel" placeholder="e.g. +1 234 567 8900" class="sv-input">
       </div>
 
@@ -1526,6 +1526,7 @@ function copyReceiveAddr() {
           <input id="p1-target" type="number" min="1" step="any" placeholder="e.g. 5000"
             style="flex:1;border:none;background:transparent;outline:none;font-size:22px;font-weight:700;color:var(--text1,#1e293b);padding:10px 0;">
         </div>
+        <div style="font-size:11px;color:var(--text3);margin-top:5px;">💡 Withdrawal is only unlocked once this target is fully reached.</div>
         <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
           <button class="hm-quick-btn" onclick="document.getElementById('p1-target').value=500">$500</button>
           <button class="hm-quick-btn" onclick="document.getElementById('p1-target').value=1000">$1,000</button>
@@ -1534,108 +1535,44 @@ function copyReceiveAddr() {
         </div>
       </div>
 
-      <!-- Duration -->
-      <div>
-        <label class="sv-label">Duration</label>
-        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;" id="sv-duration-grid">
-          <button class="sv-dur-btn sv-dur-active" data-days="30" onclick="svSetDuration(30,this)">📅 30 Days</button>
-          <button class="sv-dur-btn" data-days="60" onclick="svSetDuration(60,this)">📅 60 Days</button>
-          <button class="sv-dur-btn" data-days="90" onclick="svSetDuration(90,this)">📅 90 Days</button>
-          <button class="sv-dur-btn" data-days="180" onclick="svSetDuration(180,this)">📅 180 Days</button>
-          <button class="sv-dur-btn" data-days="365" onclick="svSetDuration(365,this)">📅 1 Year</button>
-          <button class="sv-dur-btn" id="sv-custom-dur-btn" data-days="0" onclick="svShowCustomDur()">✏️ Custom</button>
-        </div>
-        <div id="sv-custom-dur-wrap" style="display:none;margin-top:8px;">
-          <input id="sv-custom-days" type="number" min="1" placeholder="Enter days…"
-            style="width:100%;background:var(--surface2,#f8fafc);border:1.5px solid var(--border,#e2e8f0);border-radius:10px;padding:9px 13px;font-size:14px;color:var(--text1,#1e293b);outline:none;"
-            oninput="svSetCustomDuration(this.value)">
-        </div>
-      </div>
-
       <button onclick="svSubmitP1()"
         style="width:100%;padding:14px;border-radius:14px;border:none;background:linear-gradient(135deg,#059669,#10b981);color:#fff;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 20px rgba(16,185,129,.35);display:flex;align-items:center;justify-content:center;gap:8px;">
-        🚀 Submit & Get Account ID
+        🚀 Save & Continue to Person 2
       </button>
       <div id="sv-p1-status" style="font-size:13px;text-align:center;min-height:18px;color:#dc2626;"></div>
 
-      <div style="text-align:center;font-size:12px;color:var(--text3);padding-top:4px;">
-        Already have a Joint Account ID from someone?
-        <button onclick="switchToJoin()" style="background:none;border:none;color:#059669;font-weight:700;cursor:pointer;font-size:12px;text-decoration:underline;">Join instead →</button>
-      </div>
-
     </div>
   </div>
 </div>
 
-<!-- MODAL 2: Person 1 — Account ID + Waiting -->
-<div class="home-modal-overlay hidden" id="savings-waiting-overlay" onclick="if(event.target===this)closeSavingsWaiting()">
-  <div class="home-modal-card" style="max-width:420px;">
-    <div class="home-modal-header">
-      <span class="home-modal-title">⏳ Waiting for Person 2</span>
-      <button class="home-modal-close" onclick="closeSavingsWaiting()">✕</button>
-    </div>
-    <div style="padding:0 22px 28px;display:flex;flex-direction:column;gap:16px;text-align:center;">
-
-      <div style="font-size:48px;margin:4px 0;">🤝</div>
-      <div style="font-size:14px;color:var(--text2);line-height:1.6;">
-        Your details have been saved! Share this <strong>Joint Account ID</strong> with your co-account holder so they can complete registration.
-      </div>
-
-      <div style="background:linear-gradient(135deg,#1e3a8a,#1e40af);border-radius:14px;padding:18px;">
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.7);margin-bottom:8px;">Joint Account ID</div>
-        <code id="sv-account-id-display" style="display:block;font-size:13px;word-break:break-all;color:#fff;font-family:var(--mono);line-height:1.8;">—</code>
-        <button onclick="svCopyAccountId()" style="margin-top:10px;width:100%;padding:8px;border-radius:8px;border:none;background:rgba(255,255,255,.2);color:#fff;font-weight:700;font-size:13px;cursor:pointer;">
-          📋 Copy Account ID
-        </button>
-      </div>
-
-      <div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:12px;padding:12px 16px;font-size:12px;color:#92400e;text-align:left;">
-        ⚠️ The <strong>savings dashboard will be locked</strong> until your co-account holder enters this ID and completes their registration.
-      </div>
-
-      <button onclick="svCheckStatus()" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid rgba(16,185,129,.5);background:rgba(16,185,129,.07);color:#059669;font-size:13px;font-weight:700;cursor:pointer;">
-        🔄 Check Activation Status
-      </button>
-      <div id="sv-waiting-status" style="font-size:13px;min-height:18px;color:#059669;"></div>
-
-    </div>
-  </div>
-</div>
-
-<!-- MODAL 3: Person 2 Registration -->
+<!-- MODAL 2: Person 2 Registration (same account, no account ID needed) -->
 <div class="home-modal-overlay hidden" id="savings-p2-overlay" onclick="if(event.target===this)closeSavingsP2()">
   <div class="home-modal-card" style="max-width:440px;">
     <div class="home-modal-header">
-      <span class="home-modal-title">👤 Join Joint Savings Account</span>
+      <span class="home-modal-title">👤 Person 2 — Complete Registration</span>
       <button class="home-modal-close" onclick="closeSavingsP2()">✕</button>
     </div>
     <div style="padding:0 22px 24px;display:flex;flex-direction:column;gap:14px;">
 
       <div style="background:linear-gradient(135deg,rgba(99,102,241,.1),rgba(79,70,229,.06));border:1.5px solid rgba(99,102,241,.3);border-radius:14px;padding:14px 16px;font-size:13px;color:#3730a3;line-height:1.6;">
-        🔗 Enter the <strong>Joint Account ID</strong> shared by the first account holder, then fill in your details to activate the savings account.
-      </div>
-
-      <!-- Account ID -->
-      <div>
-        <label class="sv-label">Joint Account ID</label>
-        <input id="p2-account-id" type="text" placeholder="Paste the account ID here…" class="sv-input" style="font-family:var(--mono);font-size:13px;">
+        🔗 Person 1 has already set up this account. Enter <strong>Person 2 details</strong> below to activate the joint savings account.
       </div>
 
       <!-- Full Name -->
       <div>
-        <label class="sv-label">Your Full Name</label>
+        <label class="sv-label">Person 2 — Full Name</label>
         <input id="p2-fullname" type="text" placeholder="e.g. Jane Doe" class="sv-input">
       </div>
 
       <!-- Email -->
       <div>
-        <label class="sv-label">Your Email Address</label>
+        <label class="sv-label">Person 2 — Email Address</label>
         <input id="p2-email" type="email" placeholder="e.g. jane@email.com" class="sv-input">
       </div>
 
       <!-- Phone -->
       <div>
-        <label class="sv-label">Your Phone Number</label>
+        <label class="sv-label">Person 2 — Phone Number</label>
         <input id="p2-phone" type="tel" placeholder="e.g. +1 234 567 8900" class="sv-input">
       </div>
 
@@ -1649,7 +1586,7 @@ function copyReceiveAddr() {
   </div>
 </div>
 
-<!-- MODAL 4: Savings Dashboard (only shown when active) -->
+<!-- MODAL 3: Savings Dashboard (only shown when active) -->
 <div class="home-modal-overlay hidden" id="savings-dash-overlay" onclick="if(event.target===this)closeSavingsDash()">
   <div class="home-modal-card" style="max-width:440px;max-height:90vh;overflow-y:auto;padding:0;">
 
@@ -1659,7 +1596,7 @@ function copyReceiveAddr() {
         <span style="font-size:17px;font-weight:800;color:#fff;display:flex;align-items:center;gap:8px;">🤝 Joint Savings</span>
         <button onclick="closeSavingsDash()" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;">✕</button>
       </div>
-      <div style="color:rgba(255,255,255,.8);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;">Progress</div>
+      <div style="color:rgba(255,255,255,.8);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;">Progress to Target</div>
       <div style="background:rgba(255,255,255,.25);border-radius:999px;height:9px;overflow:hidden;margin-bottom:8px;">
         <div id="sv-progress-bar" style="height:100%;background:#fff;border-radius:999px;width:0%;transition:width .6s ease;"></div>
       </div>
@@ -1669,9 +1606,33 @@ function copyReceiveAddr() {
         <span>Goal: <strong id="sv-target-lbl">$—</strong></span>
       </div>
       <div style="color:rgba(255,255,255,.7);font-size:11px;margin-top:4px;">
-        <span id="sv-dur-lbl"></span>
-        &nbsp;|&nbsp; <span id="sv-purpose-lbl"></span>
+        <span id="sv-purpose-lbl"></span>
       </div>
+    </div>
+
+    <!-- Account Holders -->
+    <div id="sv-holders-section" style="padding:14px 22px 0;display:flex;flex-direction:column;gap:8px;">
+      <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--text3,#94a3b8);">Account Holders</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div style="background:var(--surface2,#f8fafc);border:1px solid var(--border,#e2e8f0);border-radius:11px;padding:10px 12px;">
+          <div style="font-size:10px;font-weight:700;color:#059669;text-transform:uppercase;margin-bottom:4px;">Person 1</div>
+          <div id="sv-p1-name" style="font-size:13px;font-weight:700;color:var(--text1,#1e293b);">—</div>
+          <div id="sv-p1-email" style="font-size:11px;color:var(--text3);word-break:break-all;">—</div>
+        </div>
+        <div style="background:var(--surface2,#f8fafc);border:1px solid var(--border,#e2e8f0);border-radius:11px;padding:10px 12px;">
+          <div style="font-size:10px;font-weight:700;color:#4f46e5;text-transform:uppercase;margin-bottom:4px;">Person 2</div>
+          <div id="sv-p2-name" style="font-size:13px;font-weight:700;color:var(--text1,#1e293b);">—</div>
+          <div id="sv-p2-email" style="font-size:11px;color:var(--text3);word-break:break-all;">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Withdraw notice -->
+    <div id="sv-withdraw-notice" style="display:none;margin:12px 22px 0;background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(5,150,105,.08));border:1.5px solid rgba(16,185,129,.4);border-radius:12px;padding:12px 14px;font-size:12px;color:#065f46;">
+      🎉 <strong>Target reached!</strong> You may now request a withdrawal. Contact support or the admin panel to initiate your payout.
+    </div>
+    <div id="sv-no-withdraw-notice" style="margin:12px 22px 0;background:#fef3c7;border:1px solid #fcd34d;border-radius:12px;padding:12px 14px;font-size:12px;color:#92400e;">
+      🔒 <strong>Withdrawal locked</strong> — funds can only be withdrawn once the savings target is fully reached.
     </div>
 
     <div style="padding:16px 22px;display:flex;flex-direction:column;gap:12px;">
@@ -1689,7 +1650,7 @@ function copyReceiveAddr() {
   </div>
 </div>
 
-<!-- MODAL 5: Deposit — select network -->
+<!-- MODAL 4: Deposit — select network -->
 <div class="home-modal-overlay hidden" id="savings-deposit-overlay" onclick="if(event.target===this)closeSavingsDeposit()">
   <div class="home-modal-card" style="max-width:420px;">
     <div class="home-modal-header">
@@ -1773,7 +1734,7 @@ function copyReceiveAddr() {
   </div>
 </div>
 
-<!-- MODAL 6: Transaction History -->
+<!-- MODAL 5: Transaction History -->
 <div class="home-modal-overlay hidden" id="savings-tx-overlay" onclick="if(event.target===this)closeSavingsTx()">
   <div class="home-modal-card" style="max-width:420px;max-height:90vh;overflow-y:auto;padding:0;">
     <div style="padding:18px 22px 14px;position:sticky;top:0;background:var(--surface,#fff);border-bottom:1px solid var(--border,#e2e8f0);z-index:2;">
@@ -1802,15 +1763,14 @@ function copyReceiveAddr() {
   outline:none;box-sizing:border-box;transition:border-color .15s;
 }
 .sv-input:focus { border-color:#059669; }
-.sv-dur-btn, .sv-net-btn {
+.sv-net-btn {
   display:flex; flex-direction:column; align-items:center; gap:3px;
   padding:11px 10px; border-radius:11px; border:1.5px solid var(--border,#e2e8f0);
   background:var(--surface2,#f8fafc); cursor:pointer; transition:all .15s; text-align:center;
   font-size:12px; font-weight:700; color:var(--text2,#475569);
 }
-.sv-dur-btn { flex-direction:row; justify-content:center; gap:6px; }
-.sv-dur-btn:hover, .sv-net-btn:hover { border-color:#059669; background:rgba(5,150,105,.07); }
-.sv-dur-btn.sv-dur-active, .sv-net-btn.sv-net-active {
+.sv-net-btn:hover { border-color:#059669; background:rgba(5,150,105,.07); }
+.sv-net-btn.sv-net-active {
   border-color:#059669; background:rgba(5,150,105,.12); color:#059669;
 }
 </style>
@@ -1835,10 +1795,8 @@ const SV_NET_LABELS = {
   arbitrum:'Arbitrum (ERC-20)', solana:'Solana (SPL)', bitcoin:'Bitcoin (BTC)',
 };
 
-let _svDuration  = 30;
 let _svNetwork   = 'ethereum';
 let _svState     = null;
-let _svAccountId = null;
 
 // ── Boot ──────────────────────────────────────────────────────────────────
 async function svBoot() {
@@ -1850,17 +1808,15 @@ async function svBoot() {
     const lbl   = document.getElementById('savings-btn-label');
     const badge = document.getElementById('savings-btn-badge');
 
-    if (!_svState.has_account) return;   // show default "Start Saving"
+    if (!_svState.has_account) return;
 
     if (_svState.is_active) {
-      // Account fully active — show progress on button
       if (lbl) lbl.textContent = 'My Savings';
       if (badge) {
         badge.textContent = _svState.percent + '%';
         badge.style.display = '';
       }
     } else {
-      // Pending — waiting for person 2
       if (lbl) lbl.textContent = 'Savings Pending…';
     }
   } catch(e) {}
@@ -1879,32 +1835,25 @@ async function openSavings() {
   _svState = await r.json();
 
   if (!_svState.has_account) {
-    // No account yet — show person-1 registration OR ask if they're person 2
-    showSavingsEntryChoice();
+    // No account yet — show person 1 registration
+    showEl('savings-p1-overlay');
+    document.body.style.overflow = 'hidden';
     return;
   }
 
   if (_svState.is_active) {
     openSavingsDash();
-  } else {
-    // Pending — show waiting screen with account ID
-    _svAccountId = _svState.id;
-    document.getElementById('sv-account-id-display').textContent = _svState.id;
-    showEl('savings-waiting-overlay');
+  } else if (_svState.status === 'pending' && !_svState.p2_joined) {
+    // P1 done, waiting for P2 — show P2 form directly
+    showEl('savings-p2-overlay');
     document.body.style.overflow = 'hidden';
+  } else {
+    openSavingsDash();
   }
-}
-
-// Show a small choice: "I'm opening" vs "I'm joining"
-function showSavingsEntryChoice() {
-  // Repurpose the p1 overlay but add a "Join instead" link
-  showEl('savings-p1-overlay');
-  document.body.style.overflow = 'hidden';
 }
 
 // ── Open / Close helpers ─────────────────────────────────────────────────
 function closeSavingsP1()      { hideEl('savings-p1-overlay');      document.body.style.overflow = ''; }
-function closeSavingsWaiting() { hideEl('savings-waiting-overlay'); document.body.style.overflow = ''; }
 function closeSavingsP2()      { hideEl('savings-p2-overlay');      document.body.style.overflow = ''; }
 function openSavingsDash()     { svLoadDash(); showEl('savings-dash-overlay'); document.body.style.overflow = 'hidden'; }
 function closeSavingsDash()    { hideEl('savings-dash-overlay');    document.body.style.overflow = ''; }
@@ -1912,26 +1861,6 @@ function openSavingsDeposit()  { showEl('savings-deposit-overlay'); document.bod
 function closeSavingsDeposit() { hideEl('savings-deposit-overlay'); document.body.style.overflow = ''; }
 function openSavingsTxHistory(){ showEl('savings-tx-overlay'); svLoadTx(); document.body.style.overflow = 'hidden'; }
 function closeSavingsTx()      { hideEl('savings-tx-overlay');      document.body.style.overflow = ''; }
-
-// Switch to the "join" flow
-function switchToJoin() {
-  closeSavingsP1();
-  setTimeout(() => { showEl('savings-p2-overlay'); document.body.style.overflow = 'hidden'; }, 100);
-}
-
-// ── Duration picker ───────────────────────────────────────────────────────
-function svSetDuration(days, btn) {
-  _svDuration = days;
-  document.querySelectorAll('.sv-dur-btn').forEach(b => b.classList.remove('sv-dur-active'));
-  if (btn) btn.classList.add('sv-dur-active');
-}
-function svShowCustomDur() {
-  document.getElementById('sv-custom-dur-wrap').style.display = 'block';
-  svSetDuration(0, document.getElementById('sv-custom-dur-btn'));
-}
-function svSetCustomDuration(v) {
-  _svDuration = parseInt(v) || 0;
-}
 
 // ── PERSON 1 SUBMIT ───────────────────────────────────────────────────────
 async function svSubmitP1() {
@@ -1942,12 +1871,11 @@ async function svSubmitP1() {
   const purp  = document.getElementById('p1-purpose').value.trim();
   const tgt   = parseFloat(document.getElementById('p1-target').value) || 0;
 
-  if (!name)  { st.textContent = 'Please enter your full name.'; st.style.color='#dc2626'; return; }
-  if (!email) { st.textContent = 'Please enter your email address.'; st.style.color='#dc2626'; return; }
-  if (!phone) { st.textContent = 'Please enter your phone number.'; st.style.color='#dc2626'; return; }
+  if (!name)  { st.textContent = 'Please enter Person 1 full name.'; st.style.color='#dc2626'; return; }
+  if (!email) { st.textContent = 'Please enter Person 1 email address.'; st.style.color='#dc2626'; return; }
+  if (!phone) { st.textContent = 'Please enter Person 1 phone number.'; st.style.color='#dc2626'; return; }
   if (!purp)  { st.textContent = 'Please describe your savings purpose.'; st.style.color='#dc2626'; return; }
   if (tgt <= 0){ st.textContent = 'Please enter a savings target greater than $0.'; st.style.color='#dc2626'; return; }
-  if (_svDuration <= 0){ st.textContent = 'Please select a savings duration.'; st.style.color='#dc2626'; return; }
 
   st.textContent = 'Saving…'; st.style.color='#059669';
   try {
@@ -1957,18 +1885,14 @@ async function svSubmitP1() {
         full_name: name, email, phone,
         savings_purpose: purp,
         target_amount: tgt,
-        duration_days: _svDuration,
       })
     });
     const d = await res.json();
     if (d.ok) {
-      _svAccountId = d.account_id;
       closeSavingsP1();
       setTimeout(() => {
-        document.getElementById('sv-account-id-display').textContent = d.account_id;
-        showEl('savings-waiting-overlay');
+        showEl('savings-p2-overlay');
         document.body.style.overflow = 'hidden';
-        // Refresh button label
         const lbl = document.getElementById('savings-btn-label');
         if (lbl) lbl.textContent = 'Savings Pending…';
       }, 150);
@@ -1983,62 +1907,33 @@ async function svSubmitP1() {
 // ── PERSON 2 SUBMIT ───────────────────────────────────────────────────────
 async function svSubmitP2() {
   const st      = document.getElementById('sv-p2-status');
-  const acctId  = document.getElementById('p2-account-id').value.trim();
   const name    = document.getElementById('p2-fullname').value.trim();
   const email   = document.getElementById('p2-email').value.trim();
   const phone   = document.getElementById('p2-phone').value.trim();
 
-  if (!acctId){ st.textContent = 'Please paste the Joint Account ID.'; st.style.color='#dc2626'; return; }
-  if (!name)  { st.textContent = 'Please enter your full name.'; st.style.color='#dc2626'; return; }
-  if (!email) { st.textContent = 'Please enter your email address.'; st.style.color='#dc2626'; return; }
-  if (!phone) { st.textContent = 'Please enter your phone number.'; st.style.color='#dc2626'; return; }
+  if (!name)  { st.textContent = 'Please enter Person 2 full name.'; st.style.color='#dc2626'; return; }
+  if (!email) { st.textContent = 'Please enter Person 2 email address.'; st.style.color='#dc2626'; return; }
+  if (!phone) { st.textContent = 'Please enter Person 2 phone number.'; st.style.color='#dc2626'; return; }
 
   st.textContent = 'Activating…'; st.style.color='#4f46e5';
   try {
     const res = await fetch('/api/savings/register/person2', {
       method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ account_id: acctId, full_name: name, email, phone })
+      body: JSON.stringify({ full_name: name, email, phone })
     });
     const d = await res.json();
     if (d.ok) {
       st.textContent = '✅ ' + (d.message || 'Account activated!'); st.style.color='#059669';
-      setTimeout(() => { closeSavingsP2(); }, 2200);
+      setTimeout(() => {
+        closeSavingsP2();
+        openSavingsDash();
+      }, 1800);
     } else {
       st.textContent = d.error || 'Something went wrong.'; st.style.color='#dc2626';
     }
   } catch(e) {
     st.textContent = 'Network error. Please try again.'; st.style.color='#dc2626';
   }
-}
-
-// ── CHECK ACTIVATION STATUS (Person 1 waiting screen) ────────────────────
-async function svCheckStatus() {
-  const st = document.getElementById('sv-waiting-status');
-  st.textContent = 'Checking…';
-  try {
-    const r = await fetch('/api/savings/status');
-    const d = await r.json();
-    _svState = d;
-    if (d.is_active) {
-      st.textContent = '✅ Account activated! Opening dashboard…';
-      setTimeout(() => {
-        closeSavingsWaiting();
-        openSavingsDash();
-      }, 1000);
-    } else {
-      st.textContent = '⏳ Still waiting for Person 2 to register.';
-    }
-  } catch(e) {
-    st.textContent = 'Error checking status.';
-  }
-}
-
-// Copy account ID
-function svCopyAccountId() {
-  const id = document.getElementById('sv-account-id-display').textContent;
-  navigator.clipboard.writeText(id).catch(() => {});
-  const btn = event.target.closest('button');
-  if (btn) { btn.textContent = '✅ Copied!'; setTimeout(() => btn.textContent = '📋 Copy Account ID', 2000); }
 }
 
 // ── DASHBOARD LOAD ─────────────────────────────────────────────────────────
@@ -2048,18 +1943,37 @@ async function svLoadDash() {
     const d = await r.json();
     _svState = d;
     if (!d.is_active) { closeSavingsDash(); return; }
+
     const bar    = document.getElementById('sv-progress-bar');
     const saved  = document.getElementById('sv-saved-lbl');
     const pct    = document.getElementById('sv-pct-lbl');
     const target = document.getElementById('sv-target-lbl');
-    const dur    = document.getElementById('sv-dur-lbl');
     const purp   = document.getElementById('sv-purpose-lbl');
+    const p1name = document.getElementById('sv-p1-name');
+    const p1mail = document.getElementById('sv-p1-email');
+    const p2name = document.getElementById('sv-p2-name');
+    const p2mail = document.getElementById('sv-p2-email');
+
     if (bar)    bar.style.width    = (d.percent || 0) + '%';
     if (saved)  saved.textContent  = '$' + (d.total_saved || 0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
     if (pct)    pct.textContent    = (d.percent || 0) + '%';
     if (target) target.textContent = '$' + (d.target_amount || 0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-    if (dur)    dur.textContent    = (d.duration_days || '—') + ' days';
     if (purp)   purp.textContent   = d.savings_purpose || '';
+    if (p1name) p1name.textContent = d.p1_full_name || '—';
+    if (p1mail) p1mail.textContent = d.p1_email || '—';
+    if (p2name) p2name.textContent = d.p2_full_name || '—';
+    if (p2mail) p2mail.textContent = d.p2_email || '—';
+
+    // Withdraw lock / unlock
+    const withdrawNotice   = document.getElementById('sv-withdraw-notice');
+    const noWithdrawNotice = document.getElementById('sv-no-withdraw-notice');
+    if (d.can_withdraw) {
+      if (withdrawNotice)   withdrawNotice.style.display   = '';
+      if (noWithdrawNotice) noWithdrawNotice.style.display = 'none';
+    } else {
+      if (withdrawNotice)   withdrawNotice.style.display   = 'none';
+      if (noWithdrawNotice) noWithdrawNotice.style.display = '';
+    }
   } catch(e) {}
 }
 
@@ -2137,5 +2051,6 @@ async function svLoadTx() {
   }
 }
 </script>
+
 
 {% endblock %}
