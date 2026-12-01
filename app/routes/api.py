@@ -1151,21 +1151,23 @@ def savings_deposit():
 @api_bp.route("/savings/transactions")
 @login_required
 def savings_transactions():
-    """Return confirmed savings transaction history."""
+    """Return all savings deposits (pending, confirmed, rejected) for the user."""
     acct = SavingsAccount.query.filter_by(user_id=current_user.id).first()
     if not acct:
         return jsonify({"transactions": []})
 
-    confirmed = [d for d in acct.deposits if d.status == "confirmed"]
+    all_deps = sorted(acct.deposits, key=lambda d: d.created_at, reverse=True)
     return jsonify({
         "transactions": [
             {
                 "id": d.id,
                 "amount_usd": d.amount_usd,
                 "deposit_network": d.deposit_network,
+                "status": d.status,
+                "created_at": d.created_at.strftime("%d %b %Y, %H:%M UTC") if d.created_at else "",
                 "confirmed_at": d.confirmed_at.strftime("%d %b %Y, %H:%M UTC") if d.confirmed_at else "",
                 "admin_note": d.admin_note or "",
             }
-            for d in confirmed
+            for d in all_deps
         ]
     })
