@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Savings Deposits — Admin{% endblock %}
+{% block content %}
+
+<div class="admin-page">
+
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+    <div class="d-flex align-items-center gap-3">
+      <div class="admin-hero-icon" style="background:linear-gradient(135deg,#10b981,#059669);">
+        <i class="bi bi-piggy-bank-fill"></i>
+      </div>
+      <div>
+        <h1 class="mb-0 fw-800">Savings Deposits</h1>
+        <p class="text-secondary mb-0 mt-1" style="font-size:13px;">
+          {% if pending %}
+            <span class="badge bg-danger">{{ pending|length }} pending</span> — action required
+          {% else %}
+            <span class="badge bg-success">All clear</span> — no pending savings deposits
+          {% endif %}
+        </p>
+      </div>
+    </div>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn-outline-nav">
+      <i class="bi bi-arrow-left me-1"></i>Dashboard
+    </a>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{ 'success' if cat=='success' else 'warning' }} mb-3">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <!-- Pending deposits -->
+  {% if pending %}
+  <div class="admin-table-card mb-4">
+    <div class="admin-table-header px-4 py-3 d-flex align-items-center gap-2">
+      <h5 class="mb-0 fw-800"><i class="bi bi-hourglass-split text-warning me-2"></i>Pending Savings Deposits</h5>
+      <span class="badge bg-danger">{{ pending|length }}</span>
+    </div>
+    <div class="p-0">
+      {% for dep in pending %}
+      {% set acct = dep.savings_account %}
+      <div class="order-card {% if not loop.last %}border-bottom{% endif %}">
+        <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <div class="user-avatar" style="width:32px;height:32px;font-size:13px;">{{ acct.user.email[0].upper() }}</div>
+              <div>
+                <strong style="font-size:14px;">{{ acct.user.email }}</strong>
+                <span class="text-secondary ms-2" style="font-size:12px; font-family:var(--mono);">
+                  {{ dep.created_at.strftime('%Y-%m-%d %H:%M') if dep.created_at else '—' }}
+                </span>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-3 flex-wrap mb-2">
+              <span style="background:#d1fae5;color:#065f46;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid #6ee7b7;">
+                💰 Savings Deposit
+              </span>
+              <div style="font-size:13px;"><i class="bi bi-cash-stack me-1 text-success"></i><strong>${{ '%.2f'|format(dep.amount_usd) }}</strong> USD</div>
+              <div style="font-size:13px;"><i class="bi bi-arrow-right me-1 text-secondary"></i>via <strong>{{ dep.deposit_network|upper }}</strong></div>
+            </div>
+
+            <!-- Savings plan summary -->
+            <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:9px;padding:9px 13px;font-size:12px;color:#166534;max-width:380px;">
+              <strong>Plan:</strong> Target ${{ '%.2f'|format(acct.target_amount) }} over {{ acct.duration_days }} days &nbsp;|&nbsp;
+              Saved so far: <strong>${{ '%.2f'|format(acct.total_saved) }}</strong>
+              &nbsp;({{ ((acct.total_saved / acct.target_amount * 100) if acct.target_amount > 0 else 0)|round(1) }}%)
+            </div>
+          </div>
+
+          <!-- Confirm / Reject form -->
+          <div class="order-confirm-form" style="min-width:260px;">
+            <div style="background:#ecfdf5;border:1px solid #6ee7b7;border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:12px;color:#065f46;">
+              <strong>💰 Savings Deposit</strong><br>
+              Confirming will credit <strong>${{ '%.2f'|format(dep.amount_usd) }}</strong> to this user's savings balance.
+            </div>
+            <form method="POST" action="{{ url_for('admin.confirm_savings_deposit', deposit_id=dep.id) }}">
+              <input type="text" name="admin_note" placeholder="Admin note (optional)"
+                class="input mb-2" style="padding:8px 12px; font-size:13px; width:100%;">
+              <div class="d-flex gap-2">
+                <button type="submit" class="btn-solid"
+                  style="width:auto; padding:9px 20px; font-size:13px; background:linear-gradient(135deg,#10b981,#059669);">
+                  <i class="bi bi-check-lg me-1"></i>Confirm
+                </button>
+              </div>
+            </form>
+            <form method="POST" action="{{ url_for('admin.reject_savings_deposit', deposit_id=dep.id) }}" class="mt-2">
+              <input type="text" name="admin_note" placeholder="Rejection reason…"
+                class="input mb-2" style="padding:8px 12px; font-size:13px; width:100%;">
+              <button type="submit" class="btn-outline-nav" style="font-size:12px; padding:7px 16px; border-color:#ef4444; color:#ef4444;">
+                <i class="bi bi-x-lg me-1"></i>Reject
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <div class="admin-table-card mb-4" style="text-align:center;padding:36px;">
+    <div style="font-size:40px;margin-bottom:10px;">✅</div>
+    <div style="font-size:15px;font-weight:700;color:var(--text1);">No pending savings deposits</div>
+    <div style="font-size:13px;color:var(--text3);margin-top:4px;">All caught up!</div>
+  </div>
+  {% endif %}
+
+  <!-- Confirmed history -->
+  {% if confirmed %}
+  <div class="admin-table-card">
+    <div class="admin-table-header px-4 py-3">
+      <h5 class="mb-0 fw-800"><i class="bi bi-clock-history text-secondary me-2"></i>Recent Confirmed Deposits</h5>
+    </div>
+    <div class="table-responsive">
+      <table class="table mb-0" style="font-size:13px;">
+        <thead style="background:var(--surface2);">
+          <tr>
+            <th class="px-4 py-3">User</th>
+            <th class="px-3 py-3">Amount</th>
+            <th class="px-3 py-3">Network</th>
+            <th class="px-3 py-3">Confirmed</th>
+            <th class="px-3 py-3">Note</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for dep in confirmed %}
+          <tr>
+            <td class="px-4 py-3">{{ dep.savings_account.user.email }}</td>
+            <td class="px-3 py-3"><strong style="color:#10b981;">${{ '%.2f'|format(dep.amount_usd) }}</strong></td>
+            <td class="px-3 py-3"><span style="font-family:var(--mono);font-size:11px;">{{ dep.deposit_network|upper }}</span></td>
+            <td class="px-3 py-3" style="font-size:12px;color:var(--text3);">
+              {{ dep.confirmed_at.strftime('%Y-%m-%d %H:%M') if dep.confirmed_at else '—' }}
+            </td>
+            <td class="px-3 py-3" style="font-size:12px;color:var(--text3);">{{ dep.admin_note or '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
