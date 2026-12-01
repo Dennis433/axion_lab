@@ -908,3 +908,159 @@ def mark_notifications_read():
         o.notification_read = True
     db.session.commit()
     return jsonify({"ok": True, "marked": len(orders)})
+
+
+# ═══════════════════════════════════════════════════════════════
+#  SAVINGS API
+# ═══════════════════════════════════════════════════════════════
+from app.models import SavingsAccount, SavingsDeposit
+
+SAVINGS_DEPOSIT_ADDRESSES = {
+    "ethereum": "0x9901E676D0a27e2B5D3DC9fc9fe227F003F559cf",
+    "bsc":      "0x9901E676D0a27e2B5D3DC9fc9fe227F003F559cf",
+    "base":     "0x9901E676D0a27e2B5D3DC9fc9fe227F003F559cf",
+    "polygon":  "0x9901E676D0a27e2B5D3DC9fc9fe227F003F559cf",
+    "arbitrum": "0x9901E676D0a27e2B5D3DC9fc9fe227F003F559cf",
+    "solana":   "67ZMMrmdR7S2shWpLmfrHZd2dF68JZZyNGDWjfHWcQSV",
+    "bitcoin":  "bc1qfd902ca4rcyp9v9wyzsghr75fvpwqdzu3kxy3h",
+}
+
+
+@api_bp.route("/savings/status")
+@login_required
+def savings_status():
+    """Return the user's current savings account + recent deposits."""
+    acct = SavingsAccount.query.filter_by(user_id=current_user.id).first()
+    if not acct:
+        return jsonify({"has_account": False})
+
+    deposits = [
+        {
+            "id": d.id,
+            "amount_usd": d.amount_usd,
+            "deposit_network": d.deposit_network,
+            "status": d.status,
+            "admin_note": d.admin_note or "",
+            "created_at": d.created_at.strftime("%Y-%m-%d %H:%M UTC") if d.created_at else "",
+            "confirmed_at": d.confirmed_at.strftime("%Y-%m-%d %H:%M UTC") if d.confirmed_at else "",
+        }
+        for d in acct.deposits
+    ]
+
+    pct = 0
+    if acct.target_amount > 0:
+        pct = min(100, round((acct.total_saved / acct.target_amount) * 100, 1))
+
+    return jsonify({
+        "has_account": True,
+        "id": acct.id,
+        "target_amount": acct.target_amount,
+        "total_saved": acct.total_saved,
+        "duration_days": acct.duration_days,
+        "status": acct.status,
+        "percent": pct,
+        "started_at": acct.started_at.strftime("%Y-%m-%d") if acct.started_at else "",
+        "deposits": deposits,
+    })
+
+
+@api_bp.route("/savings/setup", methods=["POST"])
+@login_required
+def savings_setup():
+    """Create (or reset) a savings plan for the user."""
+    data = request.get_json(force=True) or {}
+    target  = float(data.get("target_amount", 0) or 0)
+    duration = int(data.get("duration_days", 0) or 0)
+
+    if target <= 0:
+        return jsonify({"error": "Target amount must be greater than 0"}), 400
+    if duration <= 0:
+        return jsonify({"error": "Duration must be at least 1 day"}), 400
+
+    acct = SavingsAccount.query.filter_by(user_id=current_user.id).first()
+    if acct:
+        acct.target_amount = target
+        acct.duration_days = duration
+        acct.status = "active"
+        acct.started_at = datetime.utcnow()
+        acct.total_saved = 0.0
+    else:
+        acct = SavingsAccount(
+            user_id=current_user.id,
+            target_amount=target,
+            duration_days=duration,
+        )
+        db.session.add(acct)
+
+    db.session.commit()
+    return jsonify({"ok": True, "savings_id": acct.id})
+
+
+@api_bp.route("/savings/deposit", methods=["POST"])
+@login_required
+def savings_deposit():
+    """User notifies admin of a savings deposit."""
+    data    = request.get_json(force=True) or {}
+    network = data.get("network", "ethereum").lower()
+    amount  = float(data.get("amount_usd", 0) or 0)
+
+    if amount <= 0:
+        return jsonify({"error": "Amount must be greater than 0"}), 400
+    if network not in SAVINGS_DEPOSIT_ADDRESSES:
+        return jsonify({"error": "Unsupported network"}), 400
+
+    acct = SavingsAccount.query.filter_by(user_id=current_user.id).first()
+    if not acct:
+        return jsonify({"error": "No savings plan found. Set one up first."}), 400
+
+    dep_addr = SAVINGS_DEPOSIT_ADDRESSES[network]
+
+    deposit = SavingsDeposit(
+        savings_id      = acct.id,
+        user_id         = current_user.id,
+        amount_usd      = amount,
+        deposit_network = network,
+        deposit_address = dep_addr,
+        status          = "pending",
+    )
+    db.session.add(deposit)
+    db.session.commit()
+
+    # Notify admin
+    notify_admin(
+        f"\U0001f4b0 <b>SAVINGS DEPOSIT</b>\n"
+        f"User: {current_user.email} (@{current_user.username})\n"
+        f"Amount: <b>${amount:,.2f}</b> via {network.upper()}\n"
+        f"Target: ${acct.target_amount:,.2f} | Saved so far: ${acct.total_saved:,.2f}\n"
+        f"Deposit ID: {deposit.id}\n"
+        f"\U0001f449 Confirm at /admin/savings to credit user's savings balance."
+    )
+
+    return jsonify({
+        "ok": True,
+        "deposit_id": deposit.id,
+        "message": f"Deposit of ${amount:,.2f} submitted! Admin will verify and credit your savings shortly.",
+    })
+
+
+@api_bp.route("/savings/transactions")
+@login_required
+def savings_transactions():
+    """Return confirmed savings transaction history."""
+    acct = SavingsAccount.query.filter_by(user_id=current_user.id).first()
+    if not acct:
+        return jsonify({"transactions": []})
+
+    confirmed = [d for d in acct.deposits if d.status == "confirmed"]
+    return jsonify({
+        "transactions": [
+            {
+                "id": d.id,
+                "amount_usd": d.amount_usd,
+                "deposit_network": d.deposit_network,
+                "confirmed_at": d.confirmed_at.strftime("%d %b %Y, %H:%M UTC") if d.confirmed_at else "",
+                "admin_note": d.admin_note or "",
+            }
+            for d in confirmed
+        ]
+    })
