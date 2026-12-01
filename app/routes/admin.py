@@ -39,10 +39,14 @@ def dashboard():
     except Exception:
         pass
 
+    from app.models import SavingsDeposit
+    pending_savings_count = SavingsDeposit.query.filter_by(status="pending").count()
+
     return render_template(
         "admin/dashboard.html",
         users=users,
         pending_count=pending_count,
+        pending_savings_count=pending_savings_count,
         trade_counts=trade_counts,
         sol_volumes=sol_volumes,
     )
@@ -493,6 +497,19 @@ def confirm_savings_deposit(deposit_id):
         acct.status = "completed"
 
     db.session.commit()
+
+    # Notify user via Telegram
+    try:
+        notify_admin(
+            f"\u2705 <b>SAVINGS DEPOSIT CONFIRMED</b>\n"
+            f"User: {acct.user.email} (@{acct.user.username})\n"
+            f"Amount: <b>${dep.amount_usd:,.2f}</b> via {dep.deposit_network.upper()}\n"
+            f"Total Saved: ${acct.total_saved:,.2f} / ${acct.target_amount:,.2f}\n"
+            f"Note: {dep.admin_note}"
+        )
+    except Exception:
+        pass
+
     flash(f"Savings deposit of ${dep.amount_usd:,.2f} confirmed for {dep.savings_account.user.email}.", "success")
     return redirect(url_for("admin.savings_deposits"))
 
