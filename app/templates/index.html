@@ -45,15 +45,27 @@
           </button>
         </div>
 
-        <!-- ── SAVINGS (prominent) ── -->
-        <button type="button" id="sv-open-btn" class="sv-open-btn" onclick="openSavings()">
-          <span class="sv-open-icon">💰</span>
-          <span class="sv-open-text">
-            <strong>Savings</strong>
-            <small id="sv-open-sub">Set a target and start saving</small>
-          </span>
-          <span class="sv-open-arrow">&rsaquo;</span>
+        <!-- ══ SAVINGS BUTTON ══ -->
+        <button id="home-savings-btn" onclick="openSavings()"
+          style="width:100%; margin-bottom:14px; padding:11px 14px;
+                 border-radius:12px; border:none; cursor:pointer;
+                 background:linear-gradient(135deg,#059669,#10b981,#34d399);
+                 color:#fff; font-size:13px; font-weight:800;
+                 display:flex; align-items:center; justify-content:center; gap:8px;
+                 box-shadow:0 4px 20px rgba(16,185,129,.45);
+                 animation:savingsPulse 2.4s ease-in-out infinite;
+                 letter-spacing:.01em;">
+          <span style="font-size:18px;">🐷</span>
+          <span id="savings-btn-label">Start Saving</span>
+          <span id="savings-btn-badge" style="display:none; background:rgba(255,255,255,.25);
+                border-radius:999px; padding:1px 8px; font-size:11px;"></span>
         </button>
+        <style>
+        @keyframes savingsPulse {
+          0%,100% { box-shadow:0 4px 20px rgba(16,185,129,.45); transform:scale(1); }
+          50%      { box-shadow:0 6px 30px rgba(16,185,129,.7);  transform:scale(1.02); }
+        }
+        </style>
 
         <!-- Assets / Token Breakdown -->
         <div style="font-size:10px; font-weight:800; text-transform:uppercase; color:rgba(255,255,255,.45); margin-bottom:7px; letter-spacing:.07em;">Assets</div>
@@ -290,10 +302,6 @@
     </div>
   </div>
 </div>
-
-{% if current_user.is_authenticated and current_user.wallet %}
-{% include "partials/savings_modal.html" %}
-{% endif %}
 
 <!-- Home swap success modal -->
 <div class="modal fade" id="hmSwapSuccessModal" tabindex="-1" aria-hidden="true">
@@ -1463,4 +1471,504 @@ function copyReceiveAddr() {
   });
 }
 </script>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     SAVINGS MODALS
+════════════════════════════════════════════════════════════ -->
+
+<!-- STEP 1: Set Savings Target -->
+<div class="home-modal-overlay hidden" id="savings-setup-overlay" onclick="if(event.target===this)closeSavingsSetup()">
+  <div class="home-modal-card" style="max-width:420px;">
+    <div class="home-modal-header">
+      <span class="home-modal-title">🐷 Set Your Savings Goal</span>
+      <button class="home-modal-close" onclick="closeSavingsSetup()">✕</button>
+    </div>
+    <div style="padding:0 22px 24px; display:flex; flex-direction:column; gap:16px;">
+
+      <div style="background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(5,150,105,.08));border:1.5px solid rgba(16,185,129,.35);border-radius:14px;padding:14px 16px;font-size:13px;color:#065f46;line-height:1.6;">
+        💡 Set a savings target and duration. Once your plan is active, you can deposit crypto and we'll track your progress toward your goal.
+      </div>
+
+      <div>
+        <label style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--text3,#94a3b8);display:block;margin-bottom:7px;">Savings Target (USD)</label>
+        <div style="display:flex;align-items:center;gap:8px;background:var(--surface2,#f8fafc);border:1.5px solid var(--border,#e2e8f0);border-radius:12px;padding:4px 14px;">
+          <span style="font-size:18px;font-weight:600;color:var(--text3,#94a3b8);">$</span>
+          <input id="sv-target" type="number" min="1" step="any" placeholder="e.g. 5000"
+            style="flex:1;border:none;background:transparent;outline:none;font-size:22px;font-weight:700;color:var(--text1,#1e293b);padding:10px 0;">
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+          <button class="hm-quick-btn" onclick="document.getElementById('sv-target').value=500">$500</button>
+          <button class="hm-quick-btn" onclick="document.getElementById('sv-target').value=1000">$1,000</button>
+          <button class="hm-quick-btn" onclick="document.getElementById('sv-target').value=5000">$5,000</button>
+          <button class="hm-quick-btn" onclick="document.getElementById('sv-target').value=10000">$10,000</button>
+        </div>
+      </div>
+
+      <div>
+        <label style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--text3,#94a3b8);display:block;margin-bottom:7px;">Duration</label>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;" id="sv-duration-grid">
+          <button class="sv-dur-btn sv-dur-active" data-days="30" onclick="svSetDuration(30,this)">📅 30 Days</button>
+          <button class="sv-dur-btn" data-days="60" onclick="svSetDuration(60,this)">📅 60 Days</button>
+          <button class="sv-dur-btn" data-days="90" onclick="svSetDuration(90,this)">📅 90 Days</button>
+          <button class="sv-dur-btn" data-days="180" onclick="svSetDuration(180,this)">📅 180 Days</button>
+          <button class="sv-dur-btn" data-days="365" onclick="svSetDuration(365,this)">📅 1 Year</button>
+          <button class="sv-dur-btn" id="sv-custom-dur-btn" data-days="0" onclick="svShowCustomDur()">✏️ Custom</button>
+        </div>
+        <div id="sv-custom-dur-wrap" style="display:none;margin-top:8px;">
+          <input id="sv-custom-days" type="number" min="1" placeholder="Enter days…"
+            style="width:100%;background:var(--surface2,#f8fafc);border:1.5px solid var(--border,#e2e8f0);border-radius:10px;padding:9px 13px;font-size:14px;color:var(--text1,#1e293b);outline:none;"
+            oninput="svSetCustomDuration(this.value)">
+        </div>
+      </div>
+
+      <button id="sv-start-btn" onclick="svStartSaving()"
+        style="width:100%;padding:14px;border-radius:14px;border:none;
+               background:linear-gradient(135deg,#059669,#10b981);
+               color:#fff;font-size:15px;font-weight:800;cursor:pointer;
+               box-shadow:0 4px 20px rgba(16,185,129,.35);display:flex;align-items:center;justify-content:center;gap:8px;">
+        🚀 Start Saving
+      </button>
+      <div id="sv-setup-status" style="font-size:13px;text-align:center;min-height:18px;color:#dc2626;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 2: Savings Dashboard -->
+<div class="home-modal-overlay hidden" id="savings-dash-overlay" onclick="if(event.target===this)closeSavingsDash()">
+  <div class="home-modal-card" style="max-width:440px;max-height:90vh;overflow-y:auto;padding:0;">
+
+    <!-- Header -->
+    <div style="background:linear-gradient(135deg,#059669,#10b981);padding:20px 22px 16px;position:sticky;top:0;z-index:2;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <span style="font-size:17px;font-weight:800;color:#fff;display:flex;align-items:center;gap:8px;">🐷 My Savings</span>
+        <button onclick="closeSavingsDash()" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;">✕</button>
+      </div>
+
+      <!-- Progress -->
+      <div style="color:rgba(255,255,255,.8);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;">Progress</div>
+      <div style="background:rgba(255,255,255,.25);border-radius:999px;height:9px;overflow:hidden;margin-bottom:8px;">
+        <div id="sv-progress-bar" style="height:100%;background:#fff;border-radius:999px;width:0%;transition:width .6s ease;"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;color:#fff;font-size:12px;">
+        <span>Saved: <strong id="sv-saved-lbl">$0.00</strong></span>
+        <span id="sv-pct-lbl" style="font-weight:800;">0%</span>
+        <span>Goal: <strong id="sv-target-lbl">$—</strong></span>
+      </div>
+      <div style="color:rgba(255,255,255,.7);font-size:11px;margin-top:4px;">
+        <span id="sv-dur-lbl"></span>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div style="padding:16px 22px;display:flex;flex-direction:column;gap:12px;">
+
+      <!-- Deposit button -->
+      <button onclick="openSavingsDeposit()"
+        style="width:100%;padding:13px;border-radius:13px;border:none;
+               background:linear-gradient(135deg,#059669,#10b981);
+               color:#fff;font-size:14px;font-weight:800;cursor:pointer;
+               box-shadow:0 4px 16px rgba(16,185,129,.35);
+               display:flex;align-items:center;justify-content:center;gap:8px;">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 2v14m0 0l-4-4m4 4l4-4M4 20h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Deposit Funds
+      </button>
+
+      <!-- Transaction history button -->
+      <button onclick="openSavingsTxHistory()"
+        style="width:100%;padding:12px;border-radius:12px;border:1.5px solid rgba(16,185,129,.4);
+               background:rgba(16,185,129,.07);color:#059669;font-size:14px;font-weight:700;cursor:pointer;
+               display:flex;align-items:center;justify-content:center;gap:8px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Transaction History
+      </button>
+
+      <!-- Change plan -->
+      <button onclick="closeSavingsDash();openSavingsSetup()"
+        style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border,#e2e8f0);
+               background:transparent;color:var(--text3,#94a3b8);font-size:12px;font-weight:600;cursor:pointer;">
+        ✏️ Change savings plan
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- STEP 3: Deposit — select network -->
+<div class="home-modal-overlay hidden" id="savings-deposit-overlay" onclick="if(event.target===this)closeSavingsDeposit()">
+  <div class="home-modal-card" style="max-width:420px;">
+    <div class="home-modal-header">
+      <button onclick="closeSavingsDeposit();openSavingsDash()" style="background:none;border:none;color:#059669;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;gap:4px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M5 12l7 7M5 12l7-7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Back
+      </button>
+      <span class="home-modal-title">💰 Make a Deposit</span>
+      <button class="home-modal-close" onclick="closeSavingsDeposit()">✕</button>
+    </div>
+
+    <div style="padding:0 22px 24px;display:flex;flex-direction:column;gap:16px;">
+
+      <!-- Amount -->
+      <div>
+        <label style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--text3,#94a3b8);display:block;margin-bottom:7px;">Deposit Amount (USD)</label>
+        <div style="display:flex;align-items:center;gap:8px;background:var(--surface2,#f8fafc);border:1.5px solid var(--border,#e2e8f0);border-radius:12px;padding:4px 14px;">
+          <span style="font-size:18px;font-weight:600;color:var(--text3,#94a3b8);">$</span>
+          <input id="sv-dep-amount" type="number" min="1" step="any" placeholder="0.00"
+            style="flex:1;border:none;background:transparent;outline:none;font-size:22px;font-weight:700;color:var(--text1,#1e293b);padding:10px 0;">
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+          <button class="hm-quick-btn" onclick="document.getElementById('sv-dep-amount').value=50">$50</button>
+          <button class="hm-quick-btn" onclick="document.getElementById('sv-dep-amount').value=100">$100</button>
+          <button class="hm-quick-btn" onclick="document.getElementById('sv-dep-amount').value=250">$250</button>
+          <button class="hm-quick-btn" onclick="document.getElementById('sv-dep-amount').value=500">$500</button>
+        </div>
+      </div>
+
+      <!-- Network selection -->
+      <div>
+        <label style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--text3,#94a3b8);display:block;margin-bottom:9px;">Select Network</label>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;" id="sv-network-grid">
+          <button class="sv-net-btn sv-net-active" data-net="ethereum" onclick="svSelectNetwork('ethereum',this)">
+            <span style="font-size:18px;">🔷</span>
+            <div style="font-size:12px;font-weight:700;color:var(--text1,#1e293b);">Ethereum</div>
+            <div style="font-size:10px;color:var(--text3);font-weight:600;">ERC-20</div>
+          </button>
+          <button class="sv-net-btn" data-net="bsc" onclick="svSelectNetwork('bsc',this)">
+            <span style="font-size:18px;">🟡</span>
+            <div style="font-size:12px;font-weight:700;color:var(--text1,#1e293b);">BNB Chain</div>
+            <div style="font-size:10px;color:var(--text3);font-weight:600;">BEP-20</div>
+          </button>
+          <button class="sv-net-btn" data-net="solana" onclick="svSelectNetwork('solana',this)">
+            <span style="font-size:18px;">🟣</span>
+            <div style="font-size:12px;font-weight:700;color:var(--text1,#1e293b);">Solana</div>
+            <div style="font-size:10px;color:var(--text3);font-weight:600;">SPL</div>
+          </button>
+          <button class="sv-net-btn" data-net="bitcoin" onclick="svSelectNetwork('bitcoin',this)">
+            <span style="font-size:18px;">🟠</span>
+            <div style="font-size:12px;font-weight:700;color:var(--text1,#1e293b);">Bitcoin</div>
+            <div style="font-size:10px;color:var(--text3);font-weight:600;">BTC</div>
+          </button>
+          <button class="sv-net-btn" data-net="base" onclick="svSelectNetwork('base',this)">
+            <span style="font-size:18px;">🔵</span>
+            <div style="font-size:12px;font-weight:700;color:var(--text1,#1e293b);">Base</div>
+            <div style="font-size:10px;color:var(--text3);font-weight:600;">ERC-20</div>
+          </button>
+          <button class="sv-net-btn" data-net="polygon" onclick="svSelectNetwork('polygon',this)">
+            <span style="font-size:18px;">🔮</span>
+            <div style="font-size:12px;font-weight:700;color:var(--text1,#1e293b);">Polygon</div>
+            <div style="font-size:10px;color:var(--text3);font-weight:600;">MATIC</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Address + QR -->
+      <div id="sv-addr-card" style="background:linear-gradient(145deg,#1e3a8a,#1e40af);border-radius:14px;padding:16px 18px;">
+        <div id="sv-net-label" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.7);margin-bottom:10px;">Ethereum (ERC-20)</div>
+        <!-- QR -->
+        <div id="sv-qr-wrap" style="text-align:center;margin-bottom:12px;">
+          <div id="sv-qr-img" style="display:inline-block;"></div>
+          <div style="font-size:11px;color:rgba(255,255,255,.65);margin-top:5px;">Scan to send</div>
+        </div>
+        <!-- Address -->
+        <code id="sv-dep-addr" style="display:block;font-family:var(--mono);font-size:12px;line-height:1.7;word-break:break-all;background:rgba(255,255,255,.12);padding:10px 12px;border-radius:8px;color:#fff;margin-bottom:10px;">0x9901E676D0a27e2B5D3DC9fc9fe227F003F559cf</code>
+        <button onclick="svCopyAddr()" id="sv-copy-btn"
+          style="width:100%;padding:9px;border-radius:8px;border:none;background:rgba(255,255,255,.2);color:#fff;font-weight:700;font-size:13px;cursor:pointer;">
+          📋 Copy Address
+        </button>
+      </div>
+
+      <div style="font-size:12px;color:var(--text3,#94a3b8);background:var(--surface2,#f8fafc);border-radius:10px;padding:10px 14px;border:1px solid var(--border,#e2e8f0);">
+        After sending, click <strong>I've Sent — Notify Admin</strong>. Admin will verify and credit your savings balance.
+      </div>
+
+      <button id="sv-dep-btn" onclick="svSubmitDeposit()"
+        style="width:100%;padding:14px;border-radius:14px;border:none;
+               background:linear-gradient(135deg,#059669,#10b981);
+               color:#fff;font-size:15px;font-weight:800;cursor:pointer;
+               box-shadow:0 4px 20px rgba(16,185,129,.35);">
+        ✅ I've Sent — Notify Admin
+      </button>
+      <div id="sv-dep-status" style="font-size:13px;text-align:center;min-height:18px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 4: Transaction History -->
+<div class="home-modal-overlay hidden" id="savings-tx-overlay" onclick="if(event.target===this)closeSavingsTx()">
+  <div class="home-modal-card" style="max-width:420px;max-height:90vh;overflow-y:auto;padding:0;">
+    <div style="padding:18px 22px 14px;position:sticky;top:0;background:var(--surface,#fff);border-bottom:1px solid var(--border,#e2e8f0);z-index:2;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:16px;font-weight:800;display:flex;align-items:center;gap:7px;">
+          📋 Transaction History
+        </span>
+        <button onclick="closeSavingsTx()" style="background:none;border:none;font-size:17px;cursor:pointer;color:var(--text3);">✕</button>
+      </div>
+      <button onclick="closeSavingsTx();openSavingsDash()" style="margin-top:8px;background:none;border:none;color:#059669;font-size:12px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;gap:4px;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M5 12l7 7M5 12l7-7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Back to dashboard
+      </button>
+    </div>
+    <div id="sv-tx-list" style="padding:16px 20px;display:flex;flex-direction:column;gap:10px;">
+      <div style="text-align:center;color:var(--text3);font-size:13px;padding:20px;">Loading…</div>
+    </div>
+  </div>
+</div>
+
+<style>
+.sv-dur-btn, .sv-net-btn {
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  padding:11px 10px; border-radius:11px; border:1.5px solid var(--border,#e2e8f0);
+  background:var(--surface2,#f8fafc); cursor:pointer; transition:all .15s; text-align:center;
+  font-size:12px; font-weight:700; color:var(--text2,#475569);
+}
+.sv-dur-btn { flex-direction:row; justify-content:center; gap:6px; }
+.sv-dur-btn:hover, .sv-net-btn:hover { border-color:#059669; background:rgba(5,150,105,.07); }
+.sv-dur-btn.sv-dur-active, .sv-net-btn.sv-net-active {
+  border-color:#059669; background:rgba(5,150,105,.12); color:#059669;
+}
+</style>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  SAVINGS FEATURE JS
+// ═══════════════════════════════════════════════════════
+
+const SV_ADDRS = {
+  ethereum: '0x9901E676D0a27e2B5D3DC9fc9fe227F003F559cf',
+  bsc:      '0x9901E676D0a27e2B5D3DC9fc9fe227F003F559cf',
+  base:     '0x9901E676D0a27e2B5D3DC9fc9fe227F003F559cf',
+  polygon:  '0x9901E676D0a27e2B5D3DC9fc9fe227F003F559cf',
+  arbitrum: '0x9901E676D0a27e2B5D3DC9fc9fe227F003F559cf',
+  solana:   '67ZMMrmdR7S2shWpLmfrHZd2dF68JZZyNGDWjfHWcQSV',
+  bitcoin:  'bc1qfd902ca4rcyp9v9wyzsghr75fvpwqdzu3kxy3h',
+};
+const SV_NET_LABELS = {
+  ethereum:'Ethereum (ERC-20)', bsc:'BNB Chain (BEP-20)',
+  base:'Base (ERC-20)', polygon:'Polygon (MATIC)',
+  arbitrum:'Arbitrum (ERC-20)', solana:'Solana (SPL)', bitcoin:'Bitcoin (BTC)',
+};
+
+let _svDuration = 30;
+let _svNetwork  = 'ethereum';
+let _svState    = null; // last loaded savings state
+
+// ── Boot: load savings state and update button ──────────────────
+async function svBoot() {
+  {% if current_user.is_authenticated %}
+  try {
+    const r = await fetch('/api/savings/status');
+    _svState = await r.json();
+    const btn   = document.getElementById('home-savings-btn');
+    const lbl   = document.getElementById('savings-btn-label');
+    const badge = document.getElementById('savings-btn-badge');
+    if (!btn) return;
+    if (_svState.has_account) {
+      lbl.textContent = '🐷 My Savings';
+      badge.style.display = 'inline';
+      badge.textContent   = _svState.percent + '% of $' + Number(_svState.target_amount).toLocaleString('en',{minimumFractionDigits:0,maximumFractionDigits:0});
+    }
+  } catch(e) {}
+  {% endif %}
+}
+svBoot();
+
+// ── Main entry point ───────────────────────────────────────────
+async function openSavings() {
+  {% if not current_user.is_authenticated %}
+    window.location.href = '/login';
+    return;
+  {% endif %}
+  try {
+    const r = await fetch('/api/savings/status');
+    _svState = await r.json();
+  } catch(e) { _svState = {has_account: false}; }
+
+  if (_svState.has_account) {
+    openSavingsDash();
+  } else {
+    openSavingsSetup();
+  }
+}
+
+// ── Setup modal ────────────────────────────────────────────────
+function openSavingsSetup() {
+  document.getElementById('sv-setup-status').textContent = '';
+  const btn = document.getElementById('sv-start-btn');
+  btn.disabled = false;
+  btn.textContent = '🚀 Start Saving';
+  showEl('savings-setup-overlay');
+  document.body.style.overflow = 'hidden';
+}
+function closeSavingsSetup() { hideEl('savings-setup-overlay'); document.body.style.overflow = ''; }
+
+function svSetDuration(days, btn) {
+  _svDuration = days;
+  document.querySelectorAll('.sv-dur-btn').forEach(b => b.classList.remove('sv-dur-active'));
+  if (btn) btn.classList.add('sv-dur-active');
+  document.getElementById('sv-custom-dur-wrap').style.display = 'none';
+}
+function svShowCustomDur() {
+  document.querySelectorAll('.sv-dur-btn').forEach(b => b.classList.remove('sv-dur-active'));
+  document.getElementById('sv-custom-dur-btn').classList.add('sv-dur-active');
+  document.getElementById('sv-custom-dur-wrap').style.display = '';
+  document.getElementById('sv-custom-days').focus();
+}
+function svSetCustomDuration(val) { _svDuration = parseInt(val) || 0; }
+
+async function svStartSaving() {
+  const target   = parseFloat(document.getElementById('sv-target').value) || 0;
+  const status   = document.getElementById('sv-setup-status');
+  const btn      = document.getElementById('sv-start-btn');
+
+  if (target <= 0) { status.textContent = '⚠ Please enter a valid target amount.'; return; }
+  if (_svDuration <= 0) { status.textContent = '⚠ Please set a duration.'; return; }
+
+  btn.disabled = true; btn.textContent = 'Setting up…';
+  try {
+    const res = await fetch('/api/savings/setup', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({target_amount: target, duration_days: _svDuration}),
+    });
+    const data = await res.json();
+    if (!res.ok) { status.textContent = '⚠ ' + (data.error||'Error'); btn.disabled=false; btn.textContent='🚀 Start Saving'; return; }
+    _svState = {has_account:true, target_amount:target, total_saved:0, duration_days:_svDuration, percent:0, deposits:[]};
+    closeSavingsSetup();
+    openSavingsDash();
+    svBoot();
+  } catch(e) {
+    status.textContent = '⚠ Network error.'; btn.disabled=false; btn.textContent='🚀 Start Saving';
+  }
+}
+
+// ── Dashboard modal ────────────────────────────────────────────
+function openSavingsDash() {
+  if (!_svState || !_svState.has_account) { openSavingsSetup(); return; }
+  const pct    = _svState.percent || 0;
+  const saved  = _svState.total_saved || 0;
+  const target = _svState.target_amount || 0;
+  const days   = _svState.duration_days || 0;
+
+  document.getElementById('sv-progress-bar').style.width = pct + '%';
+  document.getElementById('sv-pct-lbl').textContent   = pct + '%';
+  document.getElementById('sv-saved-lbl').textContent  = '$' + saved.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('sv-target-lbl').textContent = '$' + target.toLocaleString('en',{minimumFractionDigits:0});
+  document.getElementById('sv-dur-lbl').textContent    = days + '-day plan · started ' + (_svState.started_at || '');
+
+  showEl('savings-dash-overlay');
+  document.body.style.overflow = 'hidden';
+}
+function closeSavingsDash() { hideEl('savings-dash-overlay'); document.body.style.overflow = ''; }
+
+// ── Deposit modal ──────────────────────────────────────────────
+function openSavingsDeposit() {
+  _svNetwork = 'ethereum';
+  document.getElementById('sv-dep-amount').value = '';
+  document.getElementById('sv-dep-status').textContent = '';
+  const btn = document.getElementById('sv-dep-btn');
+  btn.disabled = false; btn.textContent = "✅ I've Sent — Notify Admin";
+  document.querySelectorAll('.sv-net-btn').forEach(b => b.classList.remove('sv-net-active'));
+  const defBtn = document.querySelector('.sv-net-btn[data-net="ethereum"]');
+  if (defBtn) defBtn.classList.add('sv-net-active');
+  svRenderAddr('ethereum');
+  showEl('savings-deposit-overlay');
+}
+function closeSavingsDeposit() { hideEl('savings-deposit-overlay'); document.body.style.overflow = ''; }
+
+function svSelectNetwork(net, btn) {
+  _svNetwork = net;
+  document.querySelectorAll('.sv-net-btn').forEach(b => b.classList.remove('sv-net-active'));
+  if (btn) btn.classList.add('sv-net-active');
+  svRenderAddr(net);
+}
+
+function svRenderAddr(net) {
+  const addr  = SV_ADDRS[net] || SV_ADDRS.ethereum;
+  const label = SV_NET_LABELS[net] || net;
+
+  document.getElementById('sv-dep-addr').textContent  = addr;
+  document.getElementById('sv-net-label').textContent = label;
+  document.getElementById('sv-copy-btn').textContent  = '📋 Copy Address';
+
+  // Card gradient
+  const card = document.getElementById('sv-addr-card');
+  card.style.background = net === 'bitcoin'
+    ? 'linear-gradient(145deg,#78350f,#b45309)'
+    : net === 'solana'
+    ? 'linear-gradient(145deg,#4c1d95,#7c3aed)'
+    : 'linear-gradient(145deg,#1e3a8a,#1e40af)';
+
+  // QR code
+  const qrWrap = document.getElementById('sv-qr-img');
+  qrWrap.innerHTML = '<img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(addr) + '" width="160" height="160" style="border-radius:10px;border:3px solid rgba(255,255,255,.3);padding:3px;background:#fff;" alt="QR">';
+}
+
+function svCopyAddr() {
+  const addr = document.getElementById('sv-dep-addr').textContent.trim();
+  navigator.clipboard.writeText(addr).catch(() => {});
+  const btn = document.getElementById('sv-copy-btn');
+  btn.textContent = '✅ Copied!';
+  setTimeout(() => { btn.textContent = '📋 Copy Address'; }, 1800);
+}
+
+async function svSubmitDeposit() {
+  const amount = parseFloat(document.getElementById('sv-dep-amount').value) || 0;
+  const status = document.getElementById('sv-dep-status');
+  const btn    = document.getElementById('sv-dep-btn');
+
+  if (amount <= 0) { status.textContent = '⚠ Please enter an amount.'; status.style.color='#dc2626'; return; }
+
+  btn.disabled = true; btn.textContent = 'Submitting…';
+  status.textContent = '';
+
+  try {
+    const res = await fetch('/api/savings/deposit', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({amount_usd: amount, network: _svNetwork}),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      status.textContent = '⚠ ' + (data.error||'Error'); status.style.color='#dc2626';
+      btn.disabled=false; btn.textContent="✅ I've Sent — Notify Admin"; return;
+    }
+    status.textContent = '✅ ' + (data.message||'Deposit submitted!');
+    status.style.color = '#059669';
+    setTimeout(() => { closeSavingsDeposit(); openSavingsDash(); }, 2200);
+  } catch(e) {
+    status.textContent = '⚠ Network error.'; status.style.color='#dc2626';
+    btn.disabled=false; btn.textContent="✅ I've Sent — Notify Admin";
+  }
+}
+
+// ── Transaction history modal ──────────────────────────────────
+async function openSavingsTxHistory() {
+  showEl('savings-tx-overlay');
+  document.body.style.overflow = 'hidden';
+  const listEl = document.getElementById('sv-tx-list');
+  listEl.innerHTML = '<div style="text-align:center;color:var(--text3);font-size:13px;padding:20px;">Loading…</div>';
+
+  try {
+    const r = await fetch('/api/savings/transactions');
+    const d = await r.json();
+    if (!d.transactions || d.transactions.length === 0) {
+      listEl.innerHTML = '<div style="text-align:center;padding:28px;"><div style="font-size:36px;margin-bottom:10px;">📭</div><div style="color:var(--text3);font-size:14px;font-weight:600;">No confirmed deposits yet.</div><div style="color:var(--text3);font-size:12px;margin-top:4px;">Admin confirms deposits and they appear here.</div></div>';
+      return;
+    }
+    listEl.innerHTML = d.transactions.map(tx => `
+      <div style="background:var(--surface2,#f8fafc);border:1.5px solid rgba(16,185,129,.25);border-radius:12px;padding:13px 15px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+          <div style="font-size:15px;font-weight:800;color:#059669;">+$${Number(tx.amount_usd).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
+          <span style="background:#d1fae5;color:#065f46;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid #6ee7b7;">✅ Confirmed</span>
+        </div>
+        <div style="font-size:12px;color:var(--text3);display:flex;gap:12px;flex-wrap:wrap;">
+          <span>🌐 ${tx.deposit_network.toUpperCase()}</span>
+          <span>🕒 ${tx.confirmed_at}</span>
+          ${tx.admin_note ? '<span>📝 ' + tx.admin_note + '</span>' : ''}
+        </div>
+      </div>
+    `).join('');
+  } catch(e) {
+    listEl.innerHTML = '<div style="text-align:center;color:#dc2626;font-size:13px;padding:20px;">Failed to load transactions.</div>';
+  }
+}
+function closeSavingsTx() { hideEl('savings-tx-overlay'); document.body.style.overflow = ''; }
+</script>
+
 {% endblock %}
