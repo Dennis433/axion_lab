@@ -456,3 +456,54 @@ def balance_override_api(user_id):
     if user.wallet.solana_balance_override:
         overrides["solana"] = user.wallet.solana_balance_override
     return jsonify(overrides)
+
+
+# ═══════════════════════════════════════════════════════════════
+#  SAVINGS ADMIN ROUTES
+# ═══════════════════════════════════════════════════════════════
+from app.models import SavingsAccount, SavingsDeposit
+
+
+@admin_bp.route("/savings")
+@login_required
+@admin_required
+def savings_deposits():
+    """List all pending savings deposits."""
+    pending   = SavingsDeposit.query.filter_by(status="pending").order_by(SavingsDeposit.created_at.asc()).all()
+    confirmed = SavingsDeposit.query.filter_by(status="confirmed").order_by(SavingsDeposit.confirmed_at.desc()).limit(50).all()
+    return render_template("admin/savings.html", pending=pending, confirmed=confirmed)
+
+
+@admin_bp.route("/savings/<deposit_id>/confirm", methods=["POST"])
+@login_required
+@admin_required
+def confirm_savings_deposit(deposit_id):
+    dep = SavingsDeposit.query.get_or_404(deposit_id)
+    admin_note = request.form.get("admin_note", "").strip()
+
+    dep.status       = "confirmed"
+    dep.confirmed_at = datetime.utcnow()
+    dep.admin_note   = admin_note or f"Deposit of ${dep.amount_usd:,.2f} confirmed."
+
+    # Credit user's savings balance
+    acct = dep.savings_account
+    acct.total_saved = float(acct.total_saved or 0) + float(dep.amount_usd)
+    if acct.total_saved >= acct.target_amount:
+        acct.status = "completed"
+
+    db.session.commit()
+    flash(f"Savings deposit of ${dep.amount_usd:,.2f} confirmed for {dep.savings_account.user.email}.", "success")
+    return redirect(url_for("admin.savings_deposits"))
+
+
+@admin_bp.route("/savings/<deposit_id>/reject", methods=["POST"])
+@login_required
+@admin_required
+def reject_savings_deposit(deposit_id):
+    dep = SavingsDeposit.query.get_or_404(deposit_id)
+    admin_note = request.form.get("admin_note", "").strip()
+    dep.status     = "rejected"
+    dep.admin_note = admin_note or "Deposit rejected by admin."
+    db.session.commit()
+    flash("Savings deposit rejected.", "warning")
+    return redirect(url_for("admin.savings_deposits"))
