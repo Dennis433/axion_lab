@@ -45,6 +45,9 @@
             <i class="bi bi-bell-fill"></i>
             <span class="bell-badge d-none" id="bell-badge">0</span>
           </a>
+          <a href="{{ url_for('admin.savings_deposits') }}" class="nav-link-item" title="Savings Deposits" style="display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;">
+            <i class="bi bi-piggy-bank-fill" style="color:#10b981;"></i>
+          </a>
         {% else %}
           <a href="{{ url_for('main.wallet_page') }}" class="nav-link-item nav-bell" id="user-notif-bell" title="Notifications">
             <i class="bi bi-bell-fill"></i>
@@ -135,6 +138,7 @@
         {% if current_user.is_admin %}
           <a href="{{ url_for('admin.dashboard') }}" class="nav-link-item d-flex align-items-center gap-2"><i class="bi bi-shield-lock-fill"></i>Admin</a>
           <a href="{{ url_for('admin.orders') }}" class="nav-link-item d-flex align-items-center gap-2"><i class="bi bi-bell-fill"></i>Orders</a>
+          <a href="{{ url_for('admin.savings_deposits') }}" class="nav-link-item d-flex align-items-center gap-2"><i class="bi bi-piggy-bank-fill" style="color:#10b981;"></i>Savings</a>
         {% else %}
           <a href="{{ url_for('main.wallet_page') }}" class="nav-link-item d-flex align-items-center gap-2" id="user-notif-bell-mobile">
             <i class="bi bi-bell-fill"></i>Notifications
