@@ -45,6 +45,16 @@
           </button>
         </div>
 
+        <!-- ── SAVINGS (prominent) ── -->
+        <button type="button" id="sv-open-btn" class="sv-open-btn" onclick="openSavings()">
+          <span class="sv-open-icon">💰</span>
+          <span class="sv-open-text">
+            <strong>Savings</strong>
+            <small id="sv-open-sub">Set a target and start saving</small>
+          </span>
+          <span class="sv-open-arrow">&rsaquo;</span>
+        </button>
+
         <!-- Assets / Token Breakdown -->
         <div style="font-size:10px; font-weight:800; text-transform:uppercase; color:rgba(255,255,255,.45); margin-bottom:7px; letter-spacing:.07em;">Assets</div>
         <div id="home-bal-rows" style="display:flex; flex-direction:column; gap:4px;">
@@ -280,6 +290,10 @@
     </div>
   </div>
 </div>
+
+{% if current_user.is_authenticated and current_user.wallet %}
+{% include "partials/savings_modal.html" %}
+{% endif %}
 
 <!-- Home swap success modal -->
 <div class="modal fade" id="hmSwapSuccessModal" tabindex="-1" aria-hidden="true">
