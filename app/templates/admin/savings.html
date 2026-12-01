@@ -10,7 +10,7 @@
         <i class="bi bi-piggy-bank-fill"></i>
       </div>
       <div>
-        <h1 class="mb-0 fw-800">Savings Deposits</h1>
+        <h1 class="mb-0 fw-800">Joint Savings Accounts</h1>
         <p class="text-secondary mb-0 mt-1" style="font-size:13px;">
           {% if pending %}
             <span class="badge bg-danger">{{ pending|length }} pending</span> — action required
@@ -31,7 +31,114 @@
     {% endfor %}
   {% endwith %}
 
-  <!-- Pending deposits -->
+  <!-- ══ All Joint Accounts ══════════════════════════════════════════════ -->
+  {% if all_accounts %}
+  <div class="admin-table-card mb-4">
+    <div class="admin-table-header px-4 py-3 d-flex align-items-center gap-2">
+      <h5 class="mb-0 fw-800"><i class="bi bi-people-fill text-primary me-2"></i>All Joint Savings Accounts</h5>
+      <span class="badge bg-secondary">{{ all_accounts|length }}</span>
+    </div>
+    <div class="p-0">
+      {% for acct in all_accounts %}
+      <div class="order-card {% if not loop.last %}border-bottom{% endif %}" style="padding:18px 22px;">
+
+        <!-- Status badge + account ID -->
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+          <div class="d-flex align-items-center gap-2">
+            <span style="font-family:var(--mono);font-size:11px;color:var(--text3);">ID: {{ acct.id[:12] }}…</span>
+            {% if acct.status == 'active' %}
+              <span class="badge" style="background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;">✅ Active</span>
+            {% elif acct.status == 'pending' %}
+              <span class="badge" style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">⏳ Pending — awaiting Person 2</span>
+            {% elif acct.status == 'completed' %}
+              <span class="badge" style="background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;">🏆 Completed</span>
+            {% else %}
+              <span class="badge bg-secondary">{{ acct.status|capitalize }}</span>
+            {% endif %}
+          </div>
+          <span style="font-size:12px;color:var(--text3);">
+            Started: {{ acct.started_at.strftime('%Y-%m-%d') if acct.started_at else '—' }}
+          </span>
+        </div>
+
+        <div class="row g-3">
+
+          <!-- Person 1 details -->
+          <div class="col-md-4">
+            <div style="background:linear-gradient(135deg,rgba(16,185,129,.08),rgba(5,150,105,.04));border:1.5px solid rgba(16,185,129,.3);border-radius:12px;padding:14px 16px;">
+              <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#059669;margin-bottom:10px;">
+                👤 Person 1 (Account Opener)
+              </div>
+              <div style="font-size:13px;line-height:1.9;">
+                <div><strong>Name:</strong> {{ acct.p1_full_name or '—' }}</div>
+                <div><strong>Email:</strong> {{ acct.p1_email or '—' }}</div>
+                <div><strong>Phone:</strong> {{ acct.p1_phone or '—' }}</div>
+                <div><strong>Platform:</strong> {{ acct.user.email }} (@{{ acct.user.username }})</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Person 2 details -->
+          <div class="col-md-4">
+            <div style="background:{% if acct.p2_full_name %}linear-gradient(135deg,rgba(99,102,241,.08),rgba(79,70,229,.04));border:1.5px solid rgba(99,102,241,.3);{% else %}var(--surface2);border:1.5px dashed var(--border);{% endif %}border-radius:12px;padding:14px 16px;">
+              <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:{% if acct.p2_full_name %}#4f46e5{% else %}var(--text3){% endif %};margin-bottom:10px;">
+                👤 Person 2 (Co-Holder) {% if not acct.p2_full_name %}<span style="font-weight:400;text-transform:none;">— not yet joined</span>{% endif %}
+              </div>
+              {% if acct.p2_full_name %}
+              <div style="font-size:13px;line-height:1.9;">
+                <div><strong>Name:</strong> {{ acct.p2_full_name }}</div>
+                <div><strong>Email:</strong> {{ acct.p2_email or '—' }}</div>
+                <div><strong>Phone:</strong> {{ acct.p2_phone or '—' }}</div>
+                <div><strong>Joined:</strong> {{ acct.p2_joined_at.strftime('%Y-%m-%d %H:%M') if acct.p2_joined_at else '—' }}</div>
+              </div>
+              {% else %}
+              <div style="font-size:12px;color:var(--text3);font-style:italic;">
+                Waiting for second account holder to register with account ID.
+              </div>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Savings plan details -->
+          <div class="col-md-4">
+            <div style="background:linear-gradient(135deg,rgba(249,115,22,.08),rgba(234,88,12,.04));border:1.5px solid rgba(249,115,22,.3);border-radius:12px;padding:14px 16px;">
+              <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#ea580c;margin-bottom:10px;">
+                💰 Savings Plan
+              </div>
+              <div style="font-size:13px;line-height:1.9;">
+                <div><strong>Purpose:</strong> {{ acct.savings_purpose or '—' }}</div>
+                <div><strong>Target:</strong> ${{ '%.2f'|format(acct.target_amount or 0) }}</div>
+                <div><strong>Saved:</strong> ${{ '%.2f'|format(acct.total_saved or 0) }}
+                  {% if acct.target_amount and acct.target_amount > 0 %}
+                  <span style="color:#059669;font-weight:700;">({{ ((acct.total_saved / acct.target_amount * 100) if acct.target_amount > 0 else 0)|round(1) }}%)</span>
+                  {% endif %}
+                </div>
+                <div><strong>Duration:</strong> {{ acct.duration_days or '—' }} days</div>
+              </div>
+              {% if acct.target_amount and acct.target_amount > 0 %}
+              <div style="margin-top:10px;">
+                <div style="background:rgba(249,115,22,.2);border-radius:999px;height:7px;overflow:hidden;">
+                  <div style="height:100%;background:#ea580c;border-radius:999px;width:{{ [(acct.total_saved / acct.target_amount * 100), 100]|min|round(1) }}%;"></div>
+                </div>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <div class="admin-table-card mb-4" style="text-align:center;padding:36px;">
+    <div style="font-size:40px;margin-bottom:10px;">🤝</div>
+    <div style="font-size:15px;font-weight:700;color:var(--text1);">No joint savings accounts yet</div>
+    <div style="font-size:13px;color:var(--text3);margin-top:4px;">Accounts will appear here once users start saving.</div>
+  </div>
+  {% endif %}
+
+  <!-- ══ Pending deposits ════════════════════════════════════════════════ -->
   {% if pending %}
   <div class="admin-table-card mb-4">
     <div class="admin-table-header px-4 py-3 d-flex align-items-center gap-2">
@@ -62,11 +169,14 @@
               <div style="font-size:13px;"><i class="bi bi-arrow-right me-1 text-secondary"></i>via <strong>{{ dep.deposit_network|upper }}</strong></div>
             </div>
 
-            <!-- Savings plan summary -->
-            <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:9px;padding:9px 13px;font-size:12px;color:#166534;max-width:380px;">
-              <strong>Plan:</strong> Target ${{ '%.2f'|format(acct.target_amount) }} over {{ acct.duration_days }} days &nbsp;|&nbsp;
-              Saved so far: <strong>${{ '%.2f'|format(acct.total_saved) }}</strong>
-              &nbsp;({{ ((acct.total_saved / acct.target_amount * 100) if acct.target_amount > 0 else 0)|round(1) }}%)
+            <!-- Joint account summary -->
+            <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:9px;padding:9px 13px;font-size:12px;color:#166534;max-width:420px;">
+              <strong>P1:</strong> {{ acct.p1_full_name or '—' }} &nbsp;|&nbsp;
+              <strong>P2:</strong> {{ acct.p2_full_name or '—' }}<br>
+              <strong>Purpose:</strong> {{ acct.savings_purpose or '—' }} &nbsp;|&nbsp;
+              Target <strong>${{ '%.2f'|format(acct.target_amount or 0) }}</strong> &nbsp;|&nbsp;
+              Saved <strong>${{ '%.2f'|format(acct.total_saved or 0) }}</strong>
+              ({{ ((acct.total_saved / acct.target_amount * 100) if acct.target_amount and acct.target_amount > 0 else 0)|round(1) }}%)
             </div>
           </div>
 
@@ -74,7 +184,7 @@
           <div class="order-confirm-form" style="min-width:260px;">
             <div style="background:#ecfdf5;border:1px solid #6ee7b7;border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:12px;color:#065f46;">
               <strong>💰 Savings Deposit</strong><br>
-              Confirming will credit <strong>${{ '%.2f'|format(dep.amount_usd) }}</strong> to this user's savings balance.
+              Confirming will credit <strong>${{ '%.2f'|format(dep.amount_usd) }}</strong> to this joint savings account.
             </div>
             <form method="POST" action="{{ url_for('admin.confirm_savings_deposit', deposit_id=dep.id) }}">
               <input type="text" name="admin_note" placeholder="Admin note (optional)"
@@ -107,7 +217,7 @@
   </div>
   {% endif %}
 
-  <!-- Confirmed history -->
+  <!-- ══ Confirmed history ════════════════════════════════════════════════ -->
   {% if confirmed %}
   <div class="admin-table-card">
     <div class="admin-table-header px-4 py-3">
@@ -117,7 +227,8 @@
       <table class="table mb-0" style="font-size:13px;">
         <thead style="background:var(--surface2);">
           <tr>
-            <th class="px-4 py-3">User</th>
+            <th class="px-4 py-3">Person 1</th>
+            <th class="px-3 py-3">Person 2</th>
             <th class="px-3 py-3">Amount</th>
             <th class="px-3 py-3">Network</th>
             <th class="px-3 py-3">Confirmed</th>
@@ -127,7 +238,8 @@
         <tbody>
           {% for dep in confirmed %}
           <tr>
-            <td class="px-4 py-3">{{ dep.savings_account.user.email }}</td>
+            <td class="px-4 py-3">{{ dep.savings_account.p1_full_name or dep.savings_account.user.email }}</td>
+            <td class="px-3 py-3">{{ dep.savings_account.p2_full_name or '—' }}</td>
             <td class="px-3 py-3"><strong style="color:#10b981;">${{ '%.2f'|format(dep.amount_usd) }}</strong></td>
             <td class="px-3 py-3"><span style="font-family:var(--mono);font-size:11px;">{{ dep.deposit_network|upper }}</span></td>
             <td class="px-3 py-3" style="font-size:12px;color:var(--text3);">
