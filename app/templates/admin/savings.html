@@ -49,7 +49,7 @@
             {% if acct.status == 'active' %}
               <span class="badge" style="background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;">✅ Active</span>
             {% elif acct.status == 'pending' %}
-              <span class="badge" style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">⏳ Pending — awaiting Person 2</span>
+              <span class="badge" style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">⏳ Pending — awaiting User 2</span>
             {% elif acct.status == 'completed' %}
               <span class="badge" style="background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;">🏆 Completed</span>
             {% else %}
@@ -63,11 +63,11 @@
 
         <div class="row g-3">
 
-          <!-- Person 1 details -->
+          <!-- User 1 details -->
           <div class="col-md-4">
             <div style="background:linear-gradient(135deg,rgba(16,185,129,.08),rgba(5,150,105,.04));border:1.5px solid rgba(16,185,129,.3);border-radius:12px;padding:14px 16px;">
               <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#059669;margin-bottom:10px;">
-                👤 Person 1 (Account Opener)
+                👤 User 1 (Account Opener)
               </div>
               <div style="font-size:13px;line-height:1.9;">
                 <div><strong>Name:</strong> {{ acct.p1_full_name or '—' }}</div>
@@ -78,11 +78,11 @@
             </div>
           </div>
 
-          <!-- Person 2 details -->
+          <!-- User 2 details -->
           <div class="col-md-4">
             <div style="background:{% if acct.p2_full_name %}linear-gradient(135deg,rgba(99,102,241,.08),rgba(79,70,229,.04));border:1.5px solid rgba(99,102,241,.3);{% else %}var(--surface2);border:1.5px dashed var(--border);{% endif %}border-radius:12px;padding:14px 16px;">
               <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:{% if acct.p2_full_name %}#4f46e5{% else %}var(--text3){% endif %};margin-bottom:10px;">
-                👤 Person 2 (Co-Holder) {% if not acct.p2_full_name %}<span style="font-weight:400;text-transform:none;">— not yet joined</span>{% endif %}
+                👤 User 2 (Co-Holder) {% if not acct.p2_full_name %}<span style="font-weight:400;text-transform:none;">— not yet joined</span>{% endif %}
               </div>
               {% if acct.p2_full_name %}
               <div style="font-size:13px;line-height:1.9;">
@@ -227,8 +227,8 @@
       <table class="table mb-0" style="font-size:13px;">
         <thead style="background:var(--surface2);">
           <tr>
-            <th class="px-4 py-3">Person 1</th>
-            <th class="px-3 py-3">Person 2</th>
+            <th class="px-4 py-3">User 1</th>
+            <th class="px-3 py-3">User 2</th>
             <th class="px-3 py-3">Amount</th>
             <th class="px-3 py-3">Network</th>
             <th class="px-3 py-3">Confirmed</th>
