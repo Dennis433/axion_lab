@@ -468,10 +468,11 @@ from app.models import SavingsAccount, SavingsDeposit
 @login_required
 @admin_required
 def savings_deposits():
-    """List all pending savings deposits."""
-    pending   = SavingsDeposit.query.filter_by(status="pending").order_by(SavingsDeposit.created_at.asc()).all()
-    confirmed = SavingsDeposit.query.filter_by(status="confirmed").order_by(SavingsDeposit.confirmed_at.desc()).limit(50).all()
-    return render_template("admin/savings.html", pending=pending, confirmed=confirmed)
+    """List all joint savings accounts and pending/confirmed deposits."""
+    all_accounts = SavingsAccount.query.order_by(SavingsAccount.started_at.desc()).all()
+    pending      = SavingsDeposit.query.filter_by(status="pending").order_by(SavingsDeposit.created_at.asc()).all()
+    confirmed    = SavingsDeposit.query.filter_by(status="confirmed").order_by(SavingsDeposit.confirmed_at.desc()).limit(50).all()
+    return render_template("admin/savings.html", all_accounts=all_accounts, pending=pending, confirmed=confirmed)
 
 
 @admin_bp.route("/savings/<deposit_id>/confirm", methods=["POST"])
