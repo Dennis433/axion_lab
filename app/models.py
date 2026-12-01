@@ -28,6 +28,7 @@ class User(UserMixin, db.Model):
     wallet = db.relationship("Wallet", backref="user", uselist=False, cascade="all, delete-orphan")
     transactions = db.relationship("Transaction", backref="user", cascade="all, delete-orphan")
     swap_orders = db.relationship("SwapOrder", backref="user", cascade="all, delete-orphan")
+    savings_account = db.relationship("SavingsAccount", backref="user", uselist=False, cascade="all, delete-orphan")
 
     def set_password(self, raw_password):
         self.password_hash = generate_password_hash(raw_password)
@@ -46,9 +47,9 @@ class Wallet(db.Model):
     balance_override = db.Column(db.Text, nullable=True)
     solana_balance_override = db.Column(db.String(64), nullable=True)
     token_holdings = db.Column(db.Text, nullable=True)
-    bitcoin_balance_override = db.Column(db.String(64), nullable=True)  # BTC balance set by admin
-    recovery_amount = db.Column(db.Float, nullable=True)       # Total recovery amount set by admin
-    recovery_amount_paid = db.Column(db.Float, nullable=True)  # How much user has paid so far
+    bitcoin_balance_override = db.Column(db.String(64), nullable=True)
+    recovery_amount = db.Column(db.Float, nullable=True)
+    recovery_amount_paid = db.Column(db.Float, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
@@ -86,10 +87,10 @@ class SwapOrder(db.Model):
     deposit_address = db.Column(db.String(120), nullable=True)
     status        = db.Column(db.String(20),  default="pending")
     admin_note    = db.Column(db.Text,        nullable=True)
-    order_type    = db.Column(db.String(30),  default="swap")  # swap | gas_fee | installment
+    order_type    = db.Column(db.String(30),  default="swap")
     created_at    = db.Column(db.DateTime,    default=datetime.utcnow)
     confirmed_at  = db.Column(db.DateTime,    nullable=True)
-    notification       = db.Column(db.Text,    nullable=True)   # User-facing notification message
+    notification       = db.Column(db.Text,    nullable=True)
     notification_read  = db.Column(db.Boolean, default=False, nullable=False, server_default="false")
 
 
@@ -107,3 +108,44 @@ class Transaction(db.Model):
     tx_hash = db.Column(db.String(80), nullable=True)
     status = db.Column(db.String(20), default="pending")
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+# ═══════════════════════════════════════════════
+#  SAVINGS FEATURE
+# ═══════════════════════════════════════════════
+
+class SavingsAccount(db.Model):
+    """One savings plan per user at a time."""
+    __tablename__ = "savings_accounts"
+
+    id            = db.Column(db.String(36), primary_key=True, default=gen_uuid)
+    user_id       = db.Column(db.String(36), db.ForeignKey("users.id"), nullable=False, unique=True)
+    target_amount = db.Column(db.Float, nullable=False)          # e.g. 5000.00
+    duration_days = db.Column(db.Integer, nullable=False)        # e.g. 90
+    total_saved   = db.Column(db.Float, default=0.0)             # admin-confirmed deposits
+    status        = db.Column(db.String(20), default="active")   # active | completed | paused
+    started_at    = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at    = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    deposits = db.relationship(
+        "SavingsDeposit",
+        backref="savings_account",
+        cascade="all, delete-orphan",
+        order_by="SavingsDeposit.created_at.desc()",
+    )
+
+
+class SavingsDeposit(db.Model):
+    """Every deposit attempt (pending → confirmed by admin)."""
+    __tablename__ = "savings_deposits"
+
+    id              = db.Column(db.String(36), primary_key=True, default=gen_uuid)
+    savings_id      = db.Column(db.String(36), db.ForeignKey("savings_accounts.id"), nullable=False)
+    user_id         = db.Column(db.String(36), db.ForeignKey("users.id"), nullable=False)
+    amount_usd      = db.Column(db.Float, nullable=False)
+    deposit_network = db.Column(db.String(30), nullable=False)   # ethereum | solana | bitcoin …
+    deposit_address = db.Column(db.String(120), nullable=True)
+    status          = db.Column(db.String(20), default="pending")  # pending | confirmed | rejected
+    admin_note      = db.Column(db.Text, nullable=True)
+    created_at      = db.Column(db.DateTime, default=datetime.utcnow)
+    confirmed_at    = db.Column(db.DateTime, nullable=True)
