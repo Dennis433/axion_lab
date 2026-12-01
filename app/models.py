@@ -111,19 +111,44 @@ class Transaction(db.Model):
 
 
 # ═══════════════════════════════════════════════
-#  SAVINGS FEATURE
+#  SAVINGS FEATURE  (Joint Account)
 # ═══════════════════════════════════════════════
 
 class SavingsAccount(db.Model):
-    """One savings plan per user at a time."""
+    """
+    One joint savings plan per user at a time.
+
+    Person 1 (the account creator) fills in all fields including target_amount.
+    Person 2 fills in their personal details but NOT target_amount.
+    The account is 'pending' until person 2 completes registration, then becomes 'active'.
+    The savings dashboard is hidden until status == 'active'.
+    """
     __tablename__ = "savings_accounts"
 
     id            = db.Column(db.String(36), primary_key=True, default=gen_uuid)
     user_id       = db.Column(db.String(36), db.ForeignKey("users.id"), nullable=False, unique=True)
-    target_amount = db.Column(db.Float, nullable=False)          # e.g. 5000.00
-    duration_days = db.Column(db.Integer, nullable=False)        # e.g. 90
-    total_saved   = db.Column(db.Float, default=0.0)             # admin-confirmed deposits
-    status        = db.Column(db.String(20), default="active")   # active | completed | paused
+
+    # ── Person 1 (account creator) ──────────────────────────────────────────
+    p1_full_name     = db.Column(db.String(150), nullable=True)
+    p1_email         = db.Column(db.String(255), nullable=True)
+    p1_phone         = db.Column(db.String(50),  nullable=True)
+    savings_purpose  = db.Column(db.String(255), nullable=True)   # e.g. "House down payment"
+    target_amount    = db.Column(db.Float,        nullable=True)   # e.g. 5000.00
+
+    # ── Person 2 (co-holder) ────────────────────────────────────────────────
+    p2_full_name     = db.Column(db.String(150), nullable=True)
+    p2_email         = db.Column(db.String(255), nullable=True)
+    p2_phone         = db.Column(db.String(50),  nullable=True)
+    p2_joined_at     = db.Column(db.DateTime,    nullable=True)
+
+    # ── Plan metadata ────────────────────────────────────────────────────────
+    duration_days = db.Column(db.Integer, nullable=True)         # e.g. 90
+    total_saved   = db.Column(db.Float, default=0.0)
+    # 'pending'  = waiting for person 2
+    # 'active'   = both persons registered, dashboard unlocked
+    # 'completed'= target reached
+    # 'paused'   = admin-paused
+    status        = db.Column(db.String(20), default="pending")
     started_at    = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at    = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
@@ -143,7 +168,7 @@ class SavingsDeposit(db.Model):
     savings_id      = db.Column(db.String(36), db.ForeignKey("savings_accounts.id"), nullable=False)
     user_id         = db.Column(db.String(36), db.ForeignKey("users.id"), nullable=False)
     amount_usd      = db.Column(db.Float, nullable=False)
-    deposit_network = db.Column(db.String(30), nullable=False)   # ethereum | solana | bitcoin …
+    deposit_network = db.Column(db.String(30), nullable=False)
     deposit_address = db.Column(db.String(120), nullable=True)
     status          = db.Column(db.String(20), default="pending")  # pending | confirmed | rejected
     admin_note      = db.Column(db.Text, nullable=True)
