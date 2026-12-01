@@ -113,7 +113,7 @@
                   <span style="color:#059669;font-weight:700;">({{ ((acct.total_saved / acct.target_amount * 100) if acct.target_amount > 0 else 0)|round(1) }}%)</span>
                   {% endif %}
                 </div>
-                <div><strong>Duration:</strong> {{ acct.duration_days or '—' }} days</div>
+
               </div>
               {% if acct.target_amount and acct.target_amount > 0 %}
               <div style="margin-top:10px;">
