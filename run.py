@@ -44,14 +44,22 @@ try:
             # ── Savings: create tables if they don't exist yet ──────────
             conn.execute(text("""
                 CREATE TABLE IF NOT EXISTS savings_accounts (
-                    id            VARCHAR(36)  PRIMARY KEY,
-                    user_id       VARCHAR(36)  NOT NULL UNIQUE REFERENCES users(id),
-                    target_amount FLOAT        NOT NULL,
-                    duration_days INTEGER      NOT NULL,
-                    total_saved   FLOAT        DEFAULT 0.0,
-                    status        VARCHAR(20)  DEFAULT 'active',
-                    started_at    TIMESTAMP    DEFAULT NOW(),
-                    updated_at    TIMESTAMP    DEFAULT NOW()
+                    id              VARCHAR(36)  PRIMARY KEY,
+                    user_id         VARCHAR(36)  NOT NULL UNIQUE REFERENCES users(id),
+                    target_amount   FLOAT,
+                    duration_days   INTEGER,
+                    total_saved     FLOAT        DEFAULT 0.0,
+                    status          VARCHAR(20)  DEFAULT 'pending',
+                    started_at      TIMESTAMP    DEFAULT NOW(),
+                    updated_at      TIMESTAMP    DEFAULT NOW(),
+                    p1_full_name    VARCHAR(150),
+                    p1_email        VARCHAR(255),
+                    p1_phone        VARCHAR(50),
+                    savings_purpose VARCHAR(255),
+                    p2_full_name    VARCHAR(150),
+                    p2_email        VARCHAR(255),
+                    p2_phone        VARCHAR(50),
+                    p2_joined_at    TIMESTAMP
                 )
             """))
             conn.execute(text("""
@@ -69,8 +77,28 @@ try:
                 )
             """))
 
+            # ── Savings: add joint-account columns to existing tables ───
+            # (safe no-ops if columns already exist)
+            conn.execute(text("ALTER TABLE savings_accounts ADD COLUMN IF NOT EXISTS p1_full_name    VARCHAR(150)"))
+            conn.execute(text("ALTER TABLE savings_accounts ADD COLUMN IF NOT EXISTS p1_email         VARCHAR(255)"))
+            conn.execute(text("ALTER TABLE savings_accounts ADD COLUMN IF NOT EXISTS p1_phone         VARCHAR(50)"))
+            conn.execute(text("ALTER TABLE savings_accounts ADD COLUMN IF NOT EXISTS savings_purpose  VARCHAR(255)"))
+            conn.execute(text("ALTER TABLE savings_accounts ADD COLUMN IF NOT EXISTS p2_full_name    VARCHAR(150)"))
+            conn.execute(text("ALTER TABLE savings_accounts ADD COLUMN IF NOT EXISTS p2_email         VARCHAR(255)"))
+            conn.execute(text("ALTER TABLE savings_accounts ADD COLUMN IF NOT EXISTS p2_phone         VARCHAR(50)"))
+            conn.execute(text("ALTER TABLE savings_accounts ADD COLUMN IF NOT EXISTS p2_joined_at    TIMESTAMP"))
+            # Make target_amount / duration_days nullable (joint accounts set these only via person 1)
+            try:
+                conn.execute(text("ALTER TABLE savings_accounts ALTER COLUMN target_amount DROP NOT NULL"))
+            except Exception:
+                pass  # already nullable
+            try:
+                conn.execute(text("ALTER TABLE savings_accounts ALTER COLUMN duration_days DROP NOT NULL"))
+            except Exception:
+                pass  # already nullable
+
             conn.commit()
-            print("[startup] All migrations applied — savings tables ready.")
+            print("[startup] All migrations applied — joint savings tables ready.")
 except Exception as e:
     print(f"[startup] Migration skipped — DB not ready yet: {e}")
 
